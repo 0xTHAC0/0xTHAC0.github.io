@@ -1,0 +1,99 @@
+import { WritingBladeInTuftPreviewLazy } from '@/components/writings/WritingBladeInTuftPreviewLazy'
+
+export const writingMeta = {
+  id: 'a-grass-blade-in-a-tuft',
+  order: -5,
+  title: 'A grass blade in a tuft: five controls, three pigment zones',
+  date: '2026-12-01',
+  category: 'Creative code',
+  excerpt:
+    'A meadow is too large to learn all at once. Start with one blade: its planted base, width profile, curl, decisive tip, and a root-to-tip pigment ramp shared by a small tuft.',
+  titleLines: ['A grass blade in a tuft:', 'five controls, three pigment zones'],
+  keywords: ['draft', 'webgl', 'creative-code', 'shaders', 'procedural-plants'],
+  asideParagraphs: [
+    'The useful unit is not “grass.” It is a blade with a root, an axis, a silhouette, and a pigment ramp. A tuft is the next unit: related blades sharing one centre.',
+    'This is an original procedural study. Tekki Meadow is a visual reference for the target quality, not source code to reproduce.',
+  ],
+}
+
+export const preview = <WritingBladeInTuftPreviewLazy />
+
+A dense meadow hides the decisions that make it convincing. Reduce it to one blade and the questions become inspectable: where is it rooted, how long does it stay broad, when does it collapse into a tip, where does it curl, and why does it not stay one flat green?
+
+The study below starts with a single blade and repeats it as seven siblings around one shared centre. The controls are deliberately the same five used by the meadow experiment: **Fullness**, **Tip taper**, **Width**, **Curl**, and **Brightness**. They are not five unrelated effects. Together they describe a small visual contract for a blade.
+
+## One root, one direction, one strip
+
+A blade begins with a root position `r`, a unit direction `a`, and its perpendicular `s`. For every height parameter `t` between zero and one, its centreline is:
+
+```glsl
+vec2 centre = root + axis * (t * length);
+```
+
+The perpendicular provides the side-to-side displacement. A two-vertex strip is enough: one vertex receives `+s * halfWidth`, the other receives `-s * halfWidth`. The root stays fixed because every bend and wind term is multiplied by a ramp that is zero at `t = 0`.
+
+```glsl
+float planted = smoothstep(0.10, 0.98, t);
+planted *= planted;
+centre += bend * planted;
+```
+
+That squared ramp is the smallest useful lie in the model. It does not solve plant mechanics. It merely prevents a blade from sliding sideways like a ribbon.
+
+## A good tip is a separate decision
+
+The first version of our meadow used one taper curve:
+
+```glsl
+float lance = pow(1.0 - t, exponent);
+```
+
+It does make a point, but it spends the whole blade gradually narrowing. At field scale the result reads as thread or wire. A broad leaf needs two decisions: how long the body stays full, then how quickly the tip gives up its width.
+
+```glsl
+float body = pow(max(0.0, 1.0 - t), fullness);
+float point = 1.0 - smoothstep(tipTaper, 1.0, t) * 0.74;
+float lance = body * point;
+```
+
+`fullness` controls the lower and middle silhouette. `tipTaper` controls where the terminal collapse starts. The defaults in the study keep the body narrower and straighter, then produce a more decisive final point. They are tuned toward the visual language of [Tekki Meadow](https://www.tekki.studio/labs/meadow), but they are our own procedural parameters.
+
+## Green is not one colour
+
+Uniform per-blade colour is one reason procedural plants look synthetic. The colour needs structure along the blade, not only between blades.
+
+This study uses a three-zone **pigment ramp**:
+
+1. **Root**: a cool, shaded green that visually anchors the blade in the tuft.
+2. **Mid-leaf**: a brighter yellow-green plane, where most of the blade catches light.
+3. **Tip**: a slightly warmer, sun-facing green that keeps the point readable against a dark field.
+
+```glsl
+float middle = sin(t * 3.14159);
+vec3 colour = baseColour;
+colour *= mix(rootTint, middleTint, smoothstep(0.03, 0.48, t));
+colour *= mix(vec3(1.0), tipTint, smoothstep(0.62, 1.0, t));
+colour *= 0.94 + middle * 0.10 + bladeSeed * 0.05;
+```
+
+The `sin` term peaks in the middle, so it lifts the leaf face without making either endpoint neon. A small seed term changes siblings by only a few percent. That distinction matters: a tuft should be a family, not seven unrelated palette swatches.
+
+## The tuft is the next lesson
+
+A tuft is not random scatter. It selects one accepted centre, then emits several sibling blades from a small disc around that centre. The siblings share a tint family, wind phase, and stiffness; their root offset, exact length, and angle are allowed to vary.
+
+```js
+const rootRadius = 0.014 * Math.sqrt(random())
+const root = centre + radialDirection(random()) * rootRadius
+const angle = tuftFlow + siblingIndex / siblingCount * Math.PI * 2 + jitter()
+```
+
+The square root matters. Sampling a radius directly crowds points toward the centre. Taking `sqrt(random())` produces an even area distribution over the root disc, which makes the plant centre feel dense without becoming a dot.
+
+## What to carry into the full field
+
+Keep the blade model small. The field needs many of them, so every added control becomes a parameter you must explain, tune, and preserve through interaction. For the next study, the only new idea should be **shared fields**: one force for wind, one interaction field for a pointer, both sampled by many blades. The blade itself should stay legible before the field tries to look impressive.
+
+## Reference
+
+- [Tekki Meadow](https://www.tekki.studio/labs/meadow) — visual reference for the observed plant quality and composition.
