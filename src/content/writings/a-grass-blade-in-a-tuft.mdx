@@ -1,0 +1,108 @@
+import { WritingBladeInTuftPreviewLazy } from '@/components/writings/WritingBladeInTuftPreviewLazy'
+import { WritingMeadowMiniStudies } from '@/components/writings/WritingMeadowMiniStudies'
+
+export const writingMeta = {
+  id: 'a-grass-blade-in-a-tuft',
+  order: -5,
+  title: 'A meadow in parts: blades, wind, flowers, and regrowth',
+  date: '2026-12-01',
+  category: 'Creative code',
+  excerpt:
+    'A meadow is a few small systems working together: shaped blades, clustered tufts, a shared wind field, flower heads that follow daylight, and cut grass finding its way back.',
+  titleLines: ['A meadow in parts:', 'blades, wind, flowers, and regrowth'],
+  keywords: ['draft', 'webgl', 'creative-code', 'shaders', 'procedural-plants'],
+  asideParagraphs: [
+    'The useful unit is not “grass.” It is a handful of connected systems: a blade, a tuft, a wind field, a flower head and a regrowth clock.',
+    'This is an original procedural study. Tekki Meadow is a visual reference for the target quality, not source code to reproduce.',
+  ],
+}
+
+export const preview = <WritingBladeInTuftPreviewLazy />
+
+A dense meadow hides the decisions that make it convincing. Pull it apart and the questions become inspectable: how does one blade keep its shape, why do neighbouring blades read as a plant, what makes a gust feel shared, when does a flower close, and how does cut grass return?
+
+This is a field guide to those small systems. The larger blade study keeps the five controls used by the meadow experiment—**Fullness**, **Tip taper**, **Width**, **Curl**, and **Brightness**—while the three compact studies below isolate wind, flower daylight and grass regrowth.
+
+## One root, one direction, one ribbon
+
+A blade begins with a root position `r`, a unit direction `a`, and its perpendicular `s`. The meadow uses a five-segment ribbon: six rows of two vertices make ten small triangles, enough to hold a visible curve while remaining cheap to instance. For every height parameter `t` between zero and one, its centreline is:
+
+```glsl
+vec2 centre = root + axis * (t * length);
+```
+
+The perpendicular provides the side-to-side displacement. Each ribbon row has one vertex at `+s * halfWidth` and another at `-s * halfWidth`. The root stays fixed because every bend and wind term is multiplied by a ramp that is zero at `t = 0`.
+
+```glsl
+float planted = smoothstep(0.10, 0.98, t);
+planted *= planted;
+centre += bend * planted;
+```
+
+That squared ramp is the smallest useful lie in the model. It does not solve plant mechanics. It merely prevents a blade from sliding sideways like a ribbon. In the full renderer the centreline becomes a quadratic curve between the resting direction and the wind- or pointer-displaced tip; its `z` height rises toward the camera. Opaque, depth-tested ribbons can therefore layer over one another cleanly instead of becoming a translucent green haze.
+
+## A good tip is a separate decision
+
+The first version of our meadow used one taper curve:
+
+```glsl
+float lance = pow(1.0 - t, exponent);
+```
+
+It does make a point, but it spends the whole blade gradually narrowing. At field scale the result reads as thread or wire. A broad leaf needs two decisions: how long the body stays full, then how quickly the tip gives up its width.
+
+```glsl
+float body = pow(max(0.0, 1.0 - t), fullness);
+float point = 1.0 - smoothstep(tipTaper, 1.0, t) * 0.74;
+float lance = body * point;
+```
+
+`fullness` controls the lower and middle silhouette. `tipTaper` controls how decisively the terminal width closes. `width` scales the whole ribbon, `curl` offsets its sides through the middle, and `brightness` is applied last to the shaded colour. The defaults in the study keep the body narrower and straighter, then produce a more decisive final point. They are tuned toward the visual language of [Tekki Meadow](https://www.tekki.studio/labs/meadow), but they are our own procedural parameters.
+
+## Green is not one colour
+
+Uniform per-blade colour is one reason procedural plants look synthetic. The colour needs structure along the blade, not only between blades.
+
+This study uses a three-zone **pigment ramp**, which the full meadow expands with field and tuft variation:
+
+1. **Root**: a cool, shaded green that visually anchors the blade in the tuft.
+2. **Mid-leaf**: a brighter yellow-green plane, where most of the blade catches light.
+3. **Tip**: a slightly warmer, sun-facing green that keeps the point readable against a dark field.
+
+```glsl
+float middle = sin(t * 3.14159);
+vec3 colour = baseColour;
+colour *= mix(rootTint, middleTint, smoothstep(0.03, 0.48, t));
+colour *= mix(vec3(1.0), tipTint, smoothstep(0.62, 1.0, t));
+colour *= 0.94 + middle * 0.10 + bladeSeed * 0.05;
+```
+
+The `sin` term peaks in the middle, so it lifts the leaf face without making either endpoint neon. In the meadow, blade hues move between blue-green and yellow-green; a tuft-level tone makes neighbouring groups subtly lighter or darker. A darker midrib and wind sheen preserve the leaf shape, while occasional dry blades and fresh, pale cut ends stop the field reading as one flat material. That distinction matters: a tuft should be a family, not seven unrelated palette swatches.
+
+## The tuft makes the field
+
+A tuft is not random scatter. The meadow accepts a centre only where its seeded density field and frame mask allow grass, then emits four to sixteen siblings from a small disc around that centre. The siblings share a base height and tint family; their root offset, exact length, width, lean, flexibility, phase and angle are allowed to vary.
+
+```js
+const rootRadius = 0.014 * Math.sqrt(random())
+const root = centre + radialDirection(random()) * rootRadius
+const angle = tuftFlow + siblingIndex / siblingCount * Math.PI * 2 + jitter()
+```
+
+The square root matters. Sampling a radius directly crowds points toward the centre. Taking `sqrt(random())` produces an even area distribution over the root disc, which makes the plant centre feel dense without becoming a dot. Different tuft sizes, density-driven height, and open ground between accepted centres create visible groups of blades, with room for soil, moss and flowers.
+
+## What the full field adds
+
+The field keeps the blade model small and adds shared GPU textures for wind, pointer displacement and cutting. Each blade samples the same fields but responds with its own flexibility and phase, which makes a brush stroke or gust travel through a tuft without turning every blade into a clone. A cut shortens the blade into a square-ended, straw-coloured stub and then lets it regrow.
+
+The camera is orthographic at a fixed 100 pixels per world unit. A larger window therefore reveals more meadow instead of magnifying the leaves. That fixed scale, opaque depth-tested blades and deterministic tuft placement are the three constraints that keep the detailed field readable.
+
+## Three small systems
+
+These studies are deliberately smaller than the blade panel. Each shows one relationship before it is combined with the rest of the meadow: wind bends many blades in one direction, daylight opens a flower head, and cutting resets a blade to a short stalk before regrowth restores its height.
+
+<WritingMeadowMiniStudies />
+
+## Reference
+
+- [Tekki Meadow](https://www.tekki.studio/labs/meadow) — visual reference for the observed plant quality and composition.
