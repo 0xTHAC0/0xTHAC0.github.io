@@ -876,6 +876,108 @@ body.is-split-dragging {
   min-width: 0;
 }
 
+.writing-page__body .meadow-mini-studies {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.55rem;
+  margin: 1rem 0 1.25rem;
+}
+
+.writing-page__body .meadow-mini-study {
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid var(--preview-divider);
+  border-radius: 0.45rem;
+  background: radial-gradient(circle at 50% 90%, #183516 0%, #091409 68%);
+}
+
+.writing-page__body .meadow-mini-study__title {
+  margin: 0 0 0.35rem;
+  font-family: $font-writing-mono;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--preview-ink);
+}
+
+.writing-page__body .meadow-mini-study svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-bottom: 1px solid var(--preview-divider);
+}
+
+.writing-page__body .meadow-mini-study label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.5rem;
+  font-family: $font-writing-mono;
+  font-size: 0.64rem;
+  color: var(--preview-ink-soft);
+}
+
+.writing-page__body .meadow-mini-study output {
+  font-variant-numeric: tabular-nums;
+}
+
+.writing-page__body .meadow-mini-study input {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--preview-accent);
+}
+
+.writing-page__body .meadow-mini-study__ground,
+.writing-page__body .meadow-mini-study__stem,
+.writing-page__body .meadow-mini-study__grass path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.writing-page__body .meadow-mini-study__ground {
+  stroke: #446e35;
+  stroke-width: 1.4;
+}
+
+.writing-page__body .meadow-mini-study__air {
+  fill: none;
+  stroke: #b6dd6f;
+  stroke-width: 1.25;
+  stroke-dasharray: 3 3;
+  opacity: 0.75;
+}
+
+.writing-page__body .meadow-mini-study__grass path {
+  stroke: #8fc958;
+  stroke-width: 3.3;
+}
+
+.writing-page__body .meadow-mini-study__grass--regrowth path {
+  stroke: #b8db72;
+}
+
+.writing-page__body .meadow-mini-study__stem {
+  stroke: #7eb653;
+  stroke-width: 3;
+}
+
+.writing-page__body .meadow-mini-study__petals {
+  fill: #f6d77a;
+}
+
+.writing-page__body .meadow-mini-study__cut {
+  fill: none;
+  stroke: #cba75d;
+  stroke-width: 1.25;
+  stroke-dasharray: 3 2;
+}
+
+@media (max-width: 42rem) {
+  .writing-page__body .meadow-mini-studies {
+    grid-template-columns: 1fr;
+  }
+}
+
 .writing-page__body .writing-generative-play-preview__controls-toggle,
 .writing-page__body .writing-generative-play-preview__dialog-close {
   flex: none;

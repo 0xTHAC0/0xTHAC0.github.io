@@ -53,8 +53,8 @@ export function WritingBladeInTuftPreview() {
 
   return (
     <figure className="writing-generative-play-preview" style={{ background: '#081208', padding: '1rem', borderRadius: 12 }}>
-      <figcaption className="writing-generative-play-preview__caption">
-        One blade, seven siblings, one shared tuft centre. Change the profile and pigment ramp live.
+      <figcaption className="writing-generative-play-preview__caption" style={{ fontSize: '0.48rem', letterSpacing: '0.06em', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
+        Tune the blade profile and pigment ramp.
       </figcaption>
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(190px, 0.35fr)', gap: '1rem', alignItems: 'center' }}>
         <svg viewBox="0 0 440 300" role="img" aria-label="A procedural grass blade and its tuft siblings" style={{ width: '100%', minHeight: 290, background: 'radial-gradient(circle at 45% 80%, #173314 0, #081208 68%)', borderRadius: 10 }}>
