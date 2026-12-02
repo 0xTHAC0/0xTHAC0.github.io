@@ -4,7 +4,7 @@ import { useTheme } from '@/contexts/ThemeContext'
 function SunIcon() {
   return (
     <svg
-      className="theme-toggle__icon"
+      className="theme-toggle__icon theme-toggle__icon--sun"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -22,7 +22,7 @@ function SunIcon() {
 function MoonIcon() {
   return (
     <svg
-      className="theme-toggle__icon"
+      className="theme-toggle__icon theme-toggle__icon--moon"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -47,12 +47,14 @@ export function ThemeToggle({ className }: { className?: string }) {
     <button
       type="button"
       className={className ? `theme-toggle ${className}` : 'theme-toggle'}
+      data-theme={theme}
       aria-label={label}
       aria-pressed={!isDark}
       title={label}
       onClick={toggleTheme}
     >
-      {isDark ? <SunIcon /> : <MoonIcon />}
+      <SunIcon />
+      <MoonIcon />
     </button>
   )
 }

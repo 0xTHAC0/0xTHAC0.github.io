@@ -1,4 +1,5 @@
 @use 'sass:color';
+@use 'sass:list';
 @use '../variables' as *;
 
 @import url('https://fonts.cdnfonts.com/css/longsile');
@@ -190,6 +191,7 @@
   margin-inline: auto;
   padding: clamp(1.25rem, 3vw, 2.5rem);
   text-align: center;
+  pointer-events: none;
 }
 
 .home-hero-editorial__role,
@@ -229,6 +231,7 @@
   white-space: nowrap;
   background: transparent;
   cursor: pointer;
+  pointer-events: auto;
 }
 
 .scramble-name__cursor {
@@ -260,10 +263,6 @@
   border: 0;
 }
 
-.home-hero-editorial [data-home-hero-animate] {
-  will-change: transform, opacity, filter;
-}
-
 .scramble-name:is(:hover, :focus-visible) {
   color: #12110e;
   text-shadow:
@@ -277,7 +276,7 @@
 }
 
 .home-hero-editorial__statement {
-  max-width: 34rem;
+  max-width: min(34rem, 52vw);
   margin: 0 auto;
   font-family: $font-writing-mono;
   font-size: $fs-lead;
@@ -348,6 +347,8 @@
   --cutout-base-y: 0px;
   --cutout-base-rotate: 0deg;
   --cutout-base-scale: 1;
+  --cutout-layout-x: var(--cutout-base-x);
+  --cutout-layout-y: var(--cutout-base-y);
   --cutout-tune-x: 0px;
   --cutout-tune-y: 0px;
   --cutout-tune-rotate: 0deg;
@@ -356,16 +357,12 @@
   --cutout-exit-y: 0px;
   --cutout-exit-rotate: 0deg;
   --cutout-exit-scale: 1;
-  --cutout-click-x: 0px;
-  --cutout-click-y: 0px;
-  --cutout-click-rotate: 0deg;
 
   position: absolute;
   display: block;
   width: clamp(5rem, 12vw, 12rem);
   transform: translate3d(0, 0, 0) rotate(var(--cutout-rotate));
   color: #080807;
-  will-change: transform;
 }
 
 .home-hero-editorial__cutout-number {
@@ -395,14 +392,13 @@
   position: relative;
   display: block;
   transform: translate3d(
-      calc(var(--cutout-base-x) + var(--cutout-tune-x) + var(--cutout-exit-x) + var(--cutout-click-x)),
-      calc(var(--cutout-base-y) + var(--cutout-tune-y) + var(--cutout-exit-y) + var(--cutout-click-y)),
+      calc(var(--cutout-layout-x) + var(--cutout-tune-x) + var(--cutout-exit-x)),
+      calc(var(--cutout-layout-y) + var(--cutout-tune-y) + var(--cutout-exit-y)),
       0
     )
     rotate(
       calc(
-        var(--cutout-base-rotate) + var(--cutout-tune-rotate) + var(--cutout-exit-rotate) +
-          var(--cutout-click-rotate)
+        var(--cutout-base-rotate) + var(--cutout-tune-rotate) + var(--cutout-exit-rotate)
       )
     )
     scale(var(--cutout-scale)) scale(var(--cutout-base-scale)) scale(var(--cutout-tune-scale))
@@ -418,9 +414,39 @@
   user-select: none;
 }
 
-.home-hero-editorial__cutout[data-home-hero-car] {
+.home-hero-editorial__car-control {
+  position: absolute;
+  z-index: 1;
+  inset: 50% 0 auto;
+  translate: 0 -50%;
+  width: 100%;
+  height: max(44px, 44%);
+  padding: 0;
+  border: 0;
+  border-radius: 0.35rem;
+  background: transparent;
   pointer-events: auto;
   cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #080807;
+    outline-offset: 2px;
+  }
+
+  + .home-hero-editorial__cutout-image {
+    transition: translate 0.22s $ease-out;
+  }
+
+  &[aria-pressed='true'] + .home-hero-editorial__cutout-image {
+    // The mirrored left-side artwork turns the same local offset inward.
+    translate: -9% 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    + .home-hero-editorial__cutout-image {
+      transition: none;
+    }
+  }
 }
 
 .home-hero-editorial__cutout--dark-bg .home-hero-editorial__cutout-image {
@@ -636,46 +662,24 @@
 
 .home-hero-editorial__cutout--lego-ferrari {
   --cutout-rotate: -1deg;
-
-  top: clamp(12.5rem, 17vw, 15.5rem);
-  right: clamp(-5rem, -3vw, -2rem);
-  width: clamp(12rem, 19vw, 21rem);
 }
 
 .home-hero-editorial__cutout--lego-batmobile {
   --cutout-rotate: -15deg;
-
-  top: clamp(2.5rem, 6vw, 4rem);
-  right: clamp(-5rem, -3vw, -2rem);
-  width: clamp(11rem, 17vw, 19rem);
 }
 
 .home-hero-editorial__cutout--lego-porsche {
   --cutout-rotate: -4deg;
   --cutout-flip-x: -1;
-
-  top: clamp(5rem, 11vw, 9rem);
-  left: clamp(-9rem, -6vw, -4rem);
-  right: auto;
-  width: clamp(12rem, 20vw, 22rem);
 }
 
 .home-hero-editorial__cutout--lego-shelby {
   --cutout-rotate: 12deg;
-
-  top: clamp(24rem, 30vw, 27rem);
-  right: clamp(-5rem, -3vw, -2rem);
-  width: clamp(11rem, 18vw, 20rem);
 }
 
 .home-hero-editorial__cutout--lego-f40 {
   --cutout-rotate: -18deg;
   --cutout-flip-x: -1;
-
-  top: clamp(26rem, 32vw, 29rem);
-  left: clamp(-9rem, -6vw, -4rem);
-  right: auto;
-  width: clamp(12rem, 20vw, 22rem);
 }
 
 .home-hero-editorial__cutout--eyewear-stand {
@@ -1080,37 +1084,20 @@
   color: rgba(8, 8, 7, 0.68);
 }
 
-[data-home-reveal],
-[data-home-reveal-media],
-[data-home-reveal-content] {
-  will-change: transform, opacity;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .home-hero-editorial__folio-card::before {
     transition: none;
-  }
-
-  .home-hero-editorial [data-home-hero-animate] {
-    will-change: auto;
   }
 
   .home-hero-editorial__title span,
   .home-hero-editorial__focus-list li,
   .home-hero-editorial__cutout {
     transition: none;
-    will-change: auto;
   }
 
   .scramble-name__cursor {
     animation: none;
     opacity: 1;
-  }
-
-  [data-home-reveal],
-  [data-home-reveal-media],
-  [data-home-reveal-content] {
-    will-change: auto;
   }
 }
 
@@ -1763,6 +1750,98 @@
   text-align: center;
 }
 
+@media (width > 680px) {
+  .home-editorial-hero .home-section__inner {
+    max-width: 2160px;
+  }
+
+  // Anchor each cutout by its center.
+  $cutout-positions: (
+    'magazine': (16%, 13%),
+    'anglepoise-lamp': (27%, 18%),
+    'field-notes': (34%, 12%),
+    'prince-book': (43%, 18%),
+    'headphones': (53%, 12%),
+    'midori-notebook': (64%, 16%),
+    'clockclock': (77%, 13%),
+    'void-watch': (86%, 10%),
+    'braun-watch': (94%, 15%),
+    'taccia-lamp': (5%, 22%),
+    'writing-board': (13%, 86%),
+    'table-lamp': (27%, 85%),
+    'bellhop-lamp': (37%, 91%),
+    'lamy-pen': (47%, 90%),
+    'dji-action': (57%, 91%),
+    'tk-demi': (68%, 87%),
+    'eyewear-stand': (80%, 92%),
+    'analogue-pocket': (92%, 88%),
+  );
+
+  @each $shape, $position in $cutout-positions {
+    .home-hero-editorial__collage > .home-hero-editorial__cutout--#{$shape} {
+      --cutout-layout-x: 0px;
+      --cutout-layout-y: 0px;
+
+      inset: list.nth($position, 2) auto auto list.nth($position, 1);
+      max-width: min(23dvh, 16vw);
+      transform-origin: top left;
+    }
+  }
+
+  // GSAP transforms the article during the entrance and pointer animations.
+  .home-hero-editorial__cutout-anchor {
+    translate: -50% -50%;
+  }
+
+  .home-hero-editorial__cutout-art {
+    min-height: 0;
+  }
+}
+
+.home-hero-editorial__collage {
+  --hero-car-width: min(18rem, 17vw, 34dvh);
+  --hero-car-inset: calc(var(--hero-car-width) * 0.65 + clamp(0.5rem, 1vw, 3rem));
+  // The statement moves the title above the midpoint of the hero.
+  --hero-car-center: calc(50% - 2.25rem);
+}
+
+$car-left: calc(50% - 50vw + var(--hero-car-inset));
+$car-right: calc(50% + 50vw - var(--hero-car-inset));
+$car-center: var(--hero-car-center);
+$car-positions: (
+  'lego-porsche': ($car-left, calc($car-center - 8% - 0.5rem)),
+  'lego-f40': ($car-left, calc($car-center + 8% - 0.5rem)),
+  'lego-batmobile': ($car-right, calc($car-center - 14%)),
+  'lego-ferrari': ($car-right, $car-center),
+  'lego-shelby': ($car-right, calc($car-center + 14%)),
+);
+
+@each $shape, $position in $car-positions {
+  .home-hero-editorial__cutout--#{$shape}[data-home-hero-car] {
+    --cutout-layout-x: 0px;
+    --cutout-layout-y: 0px;
+
+    inset: list.nth($position, 2) auto auto list.nth($position, 1);
+    width: var(--hero-car-width);
+    transform-origin: top left;
+  }
+}
+
+.home-hero-editorial__cutout[data-home-hero-car] {
+  .home-hero-editorial__cutout-anchor {
+    translate: -50% -50%;
+  }
+
+  .home-hero-editorial__cutout-art {
+    min-height: 0;
+  }
+
+  .home-hero-editorial__cutout-number {
+    top: 25%;
+    left: 4%;
+  }
+}
+
 @media (max-width: 1180px) {
   .home-hero-editorial {
     height: 100vh;
@@ -1945,41 +2024,6 @@
     width: clamp(6rem, 11vw, 8rem);
   }
 
-  .home-hero-editorial__cutout--lego-ferrari {
-    top: 24%;
-    right: -14%;
-    bottom: auto;
-    left: auto;
-    width: clamp(10rem, 18vw, 14rem);
-  }
-
-  .home-hero-editorial__cutout--lego-batmobile {
-    top: 2%;
-    right: -14%;
-    bottom: auto;
-    width: clamp(9rem, 17vw, 13rem);
-  }
-
-  .home-hero-editorial__cutout--lego-porsche {
-    top: 13%;
-    left: -17%;
-    right: auto;
-    width: clamp(10rem, 18vw, 14rem);
-  }
-
-  .home-hero-editorial__cutout--lego-shelby {
-    top: 47%;
-    right: -14%;
-    width: clamp(9rem, 17vw, 13rem);
-  }
-
-  .home-hero-editorial__cutout--lego-f40 {
-    left: -17%;
-    right: auto;
-    top: 47%;
-    width: clamp(10rem, 18vw, 14rem);
-  }
-
   .home-hero-editorial__cutout--eyewear-stand {
     right: -3%;
     bottom: 10%;
@@ -2058,15 +2102,17 @@
   }
 
   .home-hero-editorial__title {
-    font-size: $fs-display-sm;
+    font-size: min(#{$fs-display-sm}, 5.6vw);
   }
 
   .home-hero-editorial__statement {
     font-size: $fs-lead-sm;
-    max-width: 21rem;
+    max-width: min(21rem, 55vw);
   }
 
   .home-hero-editorial__collage {
+    --hero-car-width: min(19vw, 23dvh);
+    --hero-car-center: calc(50% - 2.75rem);
     position: absolute;
     display: block;
     inset: 0;
@@ -2140,6 +2186,36 @@
     width: clamp(4.8rem, 22vw, 6.8rem);
   }
 
+  // Keep the smaller mobile selection above and below the car groups.
+  $mobile-cutout-positions: (
+    'field-notes': (12%, 14%),
+    'midori-notebook': (36%, 11%),
+    'prince-book': (63%, 16%),
+    'clockclock': (88%, 11%),
+    'headphones': (16%, 84%),
+    'table-lamp': (49%, 90%),
+    'analogue-pocket': (85%, 84%),
+  );
+
+  @each $shape, $position in $mobile-cutout-positions {
+    .home-hero-editorial__cutout--#{$shape} {
+      --cutout-layout-x: 0px;
+      --cutout-layout-y: 0px;
+
+      inset: list.nth($position, 2) auto auto list.nth($position, 1);
+      max-width: min(21vw, 17dvh);
+      transform-origin: top left;
+
+      .home-hero-editorial__cutout-anchor {
+        translate: -50% -50%;
+      }
+
+      .home-hero-editorial__cutout-art {
+        min-height: 0;
+      }
+    }
+  }
+
   .home-hero-editorial__cutout--leica {
     left: 24%;
     bottom: -3%;
@@ -2172,11 +2248,6 @@
   .home-hero-editorial__cutout--dji-action,
   .home-hero-editorial__cutout--lamy-pen,
   .home-hero-editorial__cutout--tk-demi,
-  .home-hero-editorial__cutout--lego-ferrari,
-  .home-hero-editorial__cutout--lego-batmobile,
-  .home-hero-editorial__cutout--lego-porsche,
-  .home-hero-editorial__cutout--lego-shelby,
-  .home-hero-editorial__cutout--lego-f40,
   .home-hero-editorial__cutout--eyewear-stand {
     display: none;
   }

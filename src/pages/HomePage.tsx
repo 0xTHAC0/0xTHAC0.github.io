@@ -39,7 +39,13 @@ const HERO_TUNE_DEFAULT: HeroTuneValue = {
   scale: 1,
 }
 
-const HERO_CAR_NUMBERS = new Set(['19', '20', '24', '25', '26'])
+const HERO_CAR_LABELS: Readonly<Partial<Record<string, string>>> = {
+  '19': 'Ferrari SF-24',
+  '20': 'Batmobile',
+  '24': 'Porsche 911',
+  '25': 'Shelby Cobra',
+  '26': 'Ferrari F40',
+}
 
 const getHeroFloatProfile = (number: string, index: number) => {
   const seed = Number.parseInt(number, 10) || index + 1
@@ -289,6 +295,7 @@ export function HomePage() {
   )
   const [heroTune, setHeroTune] = useState<Record<string, HeroTuneValue>>({})
   const [isHeroTunerOpen, setIsHeroTunerOpen] = useState(false)
+  const [movedCars, setMovedCars] = useState<Record<string, boolean>>({})
   const activeHeroTuneItem = HERO_COLLAGE_ITEMS.find(
     (item) => item.number === activeHeroTuneNumber,
   )
@@ -458,64 +465,6 @@ export function HomePage() {
       const hero = heroRef.current
       if (!hero || reducedMotion) return
 
-      const cars = Array.from(hero.querySelectorAll<HTMLElement>('[data-home-hero-car]'))
-      if (!cars.length) return
-
-      const parseDegrees = (value: string) => Number.parseFloat(value.replace('deg', '')) || 0
-
-      const resetCarVars = (car: HTMLElement) => {
-        car.style.setProperty('--cutout-click-x', '0px')
-        car.style.setProperty('--cutout-click-y', '0px')
-        car.style.setProperty('--cutout-click-rotate', '0deg')
-      }
-
-      const handleCarClick = (event: MouseEvent) => {
-        const car = event.currentTarget as HTMLElement
-        const style = getComputedStyle(car)
-        const flipX = Number.parseFloat(style.getPropertyValue('--cutout-flip-x')) || 1
-        const rotate =
-          parseDegrees(style.getPropertyValue('--cutout-rotate')) +
-          parseDegrees(style.getPropertyValue('--cutout-base-rotate')) +
-          parseDegrees(style.getPropertyValue('--cutout-tune-rotate')) +
-          parseDegrees(style.getPropertyValue('--cutout-exit-rotate'))
-        const angle = (rotate * Math.PI) / 180
-        const distance = Math.min(window.innerWidth * 0.42, 430)
-        const direction = flipX < 0 ? -1 : 1
-        const x = Math.cos(angle) * distance * direction
-        const y = Math.sin(angle) * distance * direction
-        const isOut = car.dataset.carOut === 'true'
-
-        car.dataset.carOut = isOut ? 'false' : 'true'
-
-        gsap.to(car, {
-          '--cutout-click-x': isOut ? '0px' : `${x}px`,
-          '--cutout-click-y': isOut ? '0px' : `${y}px`,
-          '--cutout-click-rotate': isOut ? '0deg' : `${direction * 3}deg`,
-          duration: 0.85,
-          ease: isOut ? 'power3.out' : 'expo.out',
-        })
-      }
-
-      cars.forEach((car) => {
-        car.addEventListener('click', handleCarClick)
-      })
-
-      return () => {
-        cars.forEach((car) => {
-          car.removeEventListener('click', handleCarClick)
-          resetCarVars(car)
-          delete car.dataset.carOut
-        })
-      }
-    },
-    { scope: heroRef, dependencies: [reducedMotion], revertOnUpdate: true },
-  )
-
-  useGSAP(
-    () => {
-      const hero = heroRef.current
-      if (!hero || reducedMotion) return
-
       const cutouts = Array.from(
         hero.querySelectorAll<HTMLElement>('[data-home-hero-scroll-exit]'),
       )
@@ -640,12 +589,12 @@ export function HomePage() {
             </p>
           </div>
 
-          <div className="home-hero-editorial__collage" aria-hidden>
+          <div className="home-hero-editorial__collage">
             {HERO_COLLAGE_ITEMS.map((item, index) => {
               const currentTune = heroTune[item.number] ?? item.tune
               const scaleDelta = currentTune.scale / item.tune.scale
               const floatProfile = getHeroFloatProfile(item.number, index)
-              const isCar = HERO_CAR_NUMBERS.has(item.number)
+              const carLabel = HERO_CAR_LABELS[item.number]
 
               return (
                 <article
@@ -659,7 +608,8 @@ export function HomePage() {
                   data-float-cross-y={floatProfile.crossY}
                   data-float-duration={floatProfile.duration}
                   data-home-hero-scroll-exit
-                  data-home-hero-car={isCar ? 'true' : undefined}
+                  data-home-hero-car={carLabel ? 'true' : undefined}
+                  aria-hidden={carLabel ? undefined : true}
                   style={
                     {
                       '--cutout-index': index,
@@ -674,19 +624,37 @@ export function HomePage() {
                     } as CSSProperties
                   }
                 >
-                  {HERO_TUNER_ENABLED ? (
-                    <span className="home-hero-editorial__cutout-number">{item.number}</span>
-                  ) : null}
-                  <span className="home-hero-editorial__cutout-art">
-                    <img
-                      className="home-hero-editorial__cutout-image"
-                      src={item.src}
-                      alt=""
-                      loading="eager"
-                      decoding="async"
-                      draggable={false}
-                    />
-                  </span>
+                  <div className="home-hero-editorial__cutout-anchor">
+                    {HERO_TUNER_ENABLED ? (
+                      <span className="home-hero-editorial__cutout-number" aria-hidden="true">
+                        {item.number}
+                      </span>
+                    ) : null}
+                    <span className="home-hero-editorial__cutout-art">
+                      {carLabel ? (
+                        <button
+                          type="button"
+                          className="home-hero-editorial__car-control"
+                          aria-label={carLabel}
+                          aria-pressed={movedCars[item.number] ?? false}
+                          onClick={() => {
+                            setMovedCars((cars) => ({
+                              ...cars,
+                              [item.number]: !cars[item.number],
+                            }))
+                          }}
+                        />
+                      ) : null}
+                      <img
+                        className="home-hero-editorial__cutout-image"
+                        src={item.src}
+                        alt=""
+                        loading="eager"
+                        decoding="async"
+                        draggable={false}
+                      />
+                    </span>
+                  </div>
                 </article>
               )
             })}
