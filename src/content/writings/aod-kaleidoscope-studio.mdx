@@ -1,0 +1,47 @@
+export const writingMeta = {
+  id: "aod-kaleidoscope-studio",
+  order: -6,
+  title: "AOD Kaleidoscope Studio",
+  date: "2026-12-11",
+  category: "Creative code",
+  excerpt:
+    "A dependency-free Canvas 2D study that turns a movable patch of texture into an always-on-display kaleidoscope, with the sampling math exposed rather than hidden.",
+  titleLines: ["AOD Kaleidoscope", "Studio"],
+  asideParagraphs: [
+    "The important control is not the pattern picker but the aperture: moving its centre through one source texture can create entirely different radial structures.",
+    "The separate inspector earns its space here. It lets the visual effect explain itself while you manipulate it.",
+  ],
+  coverSrc: "https://picsum.photos/seed/aod-kaleidoscope-studio/960/640",
+};
+
+I wanted an always-on display experiment that did not treat the kaleidoscope as a black box. **AOD Kaleidoscope Studio** pairs the finished phone-sized view with the source texture and its sampling aperture, so the transformation stays visible while you play.
+
+The standalone project is public and intentionally has no build step: [view the source on GitHub](https://github.com/0xTHAC0/aod-kaleidoscope-studio). It runs from a single HTML entry point, with Canvas 2D doing all of the drawing.
+
+## One wedge, repeated
+
+For each frame, the renderer selects a circular patch centred at `(x, y)` in a `504 × 1008` texture. That patch becomes a wedge with angle `2π / N`. It draws the wedge `N` times, reflecting every other copy:
+
+```js
+for (let i = 0; i < N; i++) {
+  ctx.rotate(i * (Math.PI * 2 / N));
+  if (i % 2) ctx.scale(-1, 1);
+  ctx.clip(wedge);
+  ctx.rotate(-theta);
+  ctx.drawImage(texture, -sampleX, -sampleY);
+}
+```
+
+The alternate reflection is the useful bit. It makes the two sides of each boundary agree, producing the satisfying, folded-glass quality a simple radial copy misses.
+
+## Make the coordinates tangible
+
+The phone preview is deliberately not the only output. The inspector renders the full source texture with the aperture, slice spokes, centre point, and selected wedge on top. Dragging inside it updates the same coordinates that drive the OLED canvas; scrolling changes the rotation. That makes the effect legible as a mapping rather than a collection of presets.
+
+Each of the seven built-in styles is procedural. Curving strand bundles, bead tips, and additive colour create enough texture to make the fold interesting, while keeping the repository lightweight and resilient—there is no asset folder to lose. You can still drop in an image or choose one from disk; it is normalized to the same working dimensions before rendering.
+
+## A small screen needs a restrained effect
+
+The display is pure black around the pattern, has a soft radial vignette at the kaleidoscope edge, and wakes with a brief bloom. A pattern changes on wake because that is the natural interaction for this particular medium: the user does not navigate a gallery; they glance at a device.
+
+The result is both an interactive visual toy and a compact reference for texture sampling, mirrored polar symmetry, and making a generative system explain its own controls.
