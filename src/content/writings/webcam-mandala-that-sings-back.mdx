@@ -1,0 +1,108 @@
+import { WritingSelfEvolvingMandalaPreviewLazy } from "@/components/writings/WritingSelfEvolvingMandalaPreviewLazy";
+
+export const writingMeta = {
+  id: "webcam-mandala-that-sings-back",
+  order: 0,
+  title: "A webcam mandala that sings back",
+  date: "2026-12-11",
+  category: "Creative code",
+  excerpt:
+    "A small camera-driven instrument where a hand wave becomes luminous ink, folded into a living kaleidoscope and answered with a plucked note.",
+  titleLines: ["A webcam mandala", "that sings back"],
+  asideParagraphs: [
+    "The camera never needs to identify a person. A low-resolution difference between consecutive frames is enough to find where movement is happening.",
+    "The shader is deliberately downstream of the drawing buffer: one gesture can be transformed many times without asking the camera or CPU to do more work.",
+  ],
+};
+
+You can make a rich-looking visual without a complex system. This version starts with one photographed texture, takes a small movable slice from it, then repeats that slice around a centre. That is the whole idea behind the mandala.
+
+export const preview = <WritingSelfEvolvingMandalaPreviewLazy />
+
+## The basic idea
+
+Try the preview above. It uses the `B.png` AOD texture: no **ml5**, camera, or permission prompt. Change the symmetry, rotation, motion, or source crop to see the same image become a different pattern.
+
+The renderer has four small stages: choose source coordinates, clip one wedge, mirror it around the origin, and redraw on a frame loop.
+
+## 1. Treat the image as a coordinate system
+
+`B.png` is a `1440 × 2880` source image. The interesting control is not a filter: it is the aperture centre `(sampleX, sampleY)` measured in that source image. A new crop changes every reflected slice at once.
+
+```js
+const sampleX = 720;
+const sampleY = 1140;
+const sourceRadius = 320;
+const textureScale = displayRadius / sourceRadius;
+```
+
+The scale maps a fixed source-space radius onto the current display radius. That means a resize changes the output size without changing which part of the image is sampled.
+
+## 2. Clip one polar wedge
+
+The renderer puts the canvas origin in the middle of the preview. For each copy, it clips to a pie-shaped wedge before drawing the full source image underneath it.
+
+```js
+const slice = (Math.PI * 2) / folds;
+
+ctx.beginPath();
+ctx.moveTo(0, 0);
+ctx.arc(0, 0, radius, -Math.PI / 2 - slice / 2, -Math.PI / 2 + slice / 2);
+ctx.closePath();
+ctx.clip();
+```
+
+Clipping is useful because `drawImage()` can still draw the entire source bitmap. The canvas compositor discards every pixel that falls outside the wedge.
+
+## 3. Mirror alternate slices
+
+Each wedge gets a rotation of `2π / folds`. Reflecting alternate copies makes the two edges share the same texels, which avoids the pinwheel seam you get from rotation alone.
+
+```js
+for (let copy = 0; copy < folds; copy += 1) {
+  ctx.save();
+  ctx.rotate(copy * slice);
+  if (copy % 2) ctx.scale(-1, 1);
+  clipWedge(ctx, radius, slice);
+  ctx.scale(textureScale, textureScale);
+  ctx.rotate(-theta);
+  ctx.drawImage(texture, -sampleX, -sampleY);
+  ctx.restore();
+}
+```
+
+The negative image coordinates move the selected source point to the origin. `theta` rotates the aperture independently from the repeated wedges, so rotation changes the pattern without moving its centre.
+
+## 4. Animate without reallocating
+
+The preview owns one canvas and one decoded `Image`. Every frame only clears the output, changes transforms, and draws the existing image. Avoid creating canvases, gradients, or `Image` objects inside the loop.
+
+```js
+function animate(now) {
+  const theta = baseRotation + now * 0.008 * speed;
+  renderKaleidoscope(theta);
+  frame = requestAnimationFrame(animate);
+}
+```
+
+For reduced-motion preferences, render one static frame and do not schedule the next animation frame. That preserves the interactive controls without implying motion is mandatory.
+
+## 5. Swap in a webcam later
+
+The aperture does not have to come from a slider. A webcam can supply it by measuring a low-resolution frame difference. This needs no identity, face, or pose model:
+
+```js
+const changed = Math.abs(currentPixel - previousPixel) > threshold;
+if (changed) {
+  sampleX = pixelX * sourceWidth / cameraWidth;
+  sampleY = pixelY * sourceHeight / cameraHeight;
+}
+```
+
+Sound is another optional layer: map `sampleY` to a note and aperture velocity to volume. The visual and audio then come from the same gesture.
+
+Build these extras last. Once the aperture, polar clip, and reflected copy read clearly, the project already has its core instrument.
+
+---
+
+**Related:** [Kaleidoscope symmetry in shaders](/writing/kaleidoscope-symmetry-shaders) explains the same repeating idea in fragment shaders.
