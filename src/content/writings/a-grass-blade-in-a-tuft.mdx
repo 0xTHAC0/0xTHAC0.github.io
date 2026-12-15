@@ -80,7 +80,22 @@ vec4 air = texture2D(uWind, (aRoot - uRect.xy) / uRect.zw);
 
 That puts the expensive wind calculation at 16,384 locations per frame. Every vertex still pays for a texture lookup and its own bend. Nearby roots sample similar wind, while flexibility and phase give each blade a different response.
 
-Touch uses two 256 × 256 simulations. One springs back quickly and the other relaxes slowly. Each reads its previous texture, writes to a second render target, then swaps the pair. This is called ping-pong buffering. The blade mixes the two responses using its own weight, so the edge of a brush stroke breaks up as it disappears.
+## Follow one brush stroke
+
+Lock the scene at midday by tapping its dot twice. Drag a short line through the grass, stop abruptly, and watch the leaves at the end of the stroke. Holding the light still makes the two recovery speeds easier to see.
+
+1. **Record the gesture.** The canvas pointer handler records the pointer position. On the next simulation step, the renderer updates two 256 × 256 displacement fields. Each cell describes a patch of ground, so even a dense tuft only needs one local disturbance.
+2. **Carry the bend forward.** Each field reads the previous frame from one render target and writes the next state into another. The renderer swaps the targets after the pass. This ping-pong buffering lets a bent patch keep moving after your hand leaves it.
+3. **Read the bend at the root.** The grass vertex shader converts the root position into texture coordinates. It samples the spring and slow fields there and packs their horizontal displacement vectors together.
+
+```glsl
+vec2 uv = (p - uRect.xy) / uRect.zw;
+return vec4(texture2D(uSpring, uv).xy, texture2D(uSlow, uv).xy);
+```
+
+All twelve vertices on a blade use the same root for this lookup. The blade’s own blend weight decides how much of each field reaches its tip. The quadratic centreline then distributes that movement along its length. That is why one gesture leaves a continuous stroke across the field while the individual leaves along its edge recover at different times.
+
+Try the scythe along the same line. When you put it away, the short patch survives long after the bent blades around it stand upright. Cutting needs a different kind of memory.
 
 ## How a cut remembers eight seconds
 
