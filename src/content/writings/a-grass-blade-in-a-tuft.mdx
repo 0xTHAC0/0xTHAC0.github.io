@@ -12,7 +12,7 @@ export const writingMeta = {
   titleLines: ['Rendering a meadow', 'with Three.js and GLSL'],
   keywords: ['webgl', 'three.js', 'glsl', 'instancing', 'creative-code', 'shaders', 'procedural-plants'],
   asideParagraphs: [
-    'Try increasing Fullness in the blade study. Watch the middle of the leaf, then change Tip taper and watch the last few millimetres.',
+    'The blade study uses an approximate silhouette. Use Blade tuning in the live meadow to test the shader values in the article.',
     'In the full meadow, drag across a patch and release. The quick flick and the slower recovery come from separate textures.',
   ],
 }
@@ -66,7 +66,7 @@ The **Fullness** and **Tip taper** sliders control this factor in the width calc
 float taper = 1.0 - pow(t, uBladeFullness) * uTipTaper * (1.0 - 0.75 * stub);
 ```
 
-Try raising Fullness from 1 to 2. At the midpoint, the power term drops from 0.5 to 0.25, so the leaf stays broader. At the tip it stays at 1. A fresh cut sets `stub` close to 1, reducing the taper effect to a quarter. That gives the shortened leaf a blunt end. The fragment shader adds a pale edge there.
+In the live meadow, open **Blade tuning** and raise Fullness from 2 to 3. At the midpoint, the power term drops from 0.25 to 0.125, so the leaf stays broader. At the tip it stays at 1. A fresh cut sets `stub` close to 1, reducing the taper effect to a quarter. That gives the shortened leaf a blunt end. The fragment shader adds a pale edge there.
 
 The shader also raises the blade toward the camera as it grows. With depth testing enabled, a raised tip can cover the root of the next blade. This small difference in depth gives a top-down view much of its texture.
 
