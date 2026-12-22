@@ -1,11 +1,20 @@
 import { useEffect, useRef } from 'react'
 import { Geometry, Mesh, Program, Renderer } from 'ogl'
 
+const fullscreenVertex = `attribute vec2 position;
+        varying vec2 square;
+        void main() {
+          square = position;
+          gl_Position = vec4(2.0 * position - 1.0, 0.0, 1.0);
+        }`
+
 export function UnitSquareCanvas({
+  vertex = fullscreenVertex,
   fragment,
   uniform,
   value,
 }: {
+  vertex?: string
   fragment: string
   uniform: string
   value: number[]
@@ -34,12 +43,7 @@ export function UnitSquareCanvas({
       },
     })
     const program = new Program(gl, {
-      vertex: `attribute vec2 position;
-        varying vec2 square;
-        void main() {
-          square = position;
-          gl_Position = vec4(2.0 * position - 1.0, 0.0, 1.0);
-        }`,
+      vertex,
       fragment,
       uniforms: { [uniform]: { value: [] } },
     })
@@ -53,12 +57,12 @@ export function UnitSquareCanvas({
       program.remove()
       scene.current = null
     }
-  }, [fragment, uniform])
+  }, [vertex, fragment, uniform])
   useEffect(() => {
     const current = scene.current
     if (!current) return
     current.program.uniforms[uniform].value = value
     current.renderer.render({ scene: current.mesh, frustumCull: false })
-  }, [fragment, uniform, value])
+  }, [vertex, fragment, uniform, value])
   return <canvas ref={canvas} aria-hidden="true" />
 }
