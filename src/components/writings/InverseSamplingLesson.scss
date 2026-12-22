@@ -1,0 +1,42 @@
+.inverse-lesson {
+  .inverse-square {
+    position: relative;
+    width: min(84%, 38vh);
+    aspect-ratio: 1;
+    margin: 1.25rem auto 0.5rem;
+    outline: 1px solid #bbd8cb;
+    background-image: conic-gradient(
+      #24474a 25%,
+      #94dec7 0 50%,
+      #24474a 0 75%,
+      #94dec7 0
+    );
+    background-position: left bottom;
+    canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+  }
+  .inverse-corner {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: white;
+    transform: translate(50%, -50%);
+  }
+  .inverse-options {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .inverse-options input {
+    flex: none;
+  }
+  select {
+    margin: 0.5em 0;
+  }
+}
