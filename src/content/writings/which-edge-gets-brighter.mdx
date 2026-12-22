@@ -1,0 +1,43 @@
+import { DotGradientLesson } from '@/components/writings/DotGradientLesson'
+import { WritingPreviewCue } from '@/components/writings/WritingPreviewCue'
+
+export const writingMeta = {
+  id: 'which-edge-gets-brighter',
+  title: 'Which edge gets brighter?',
+  date: '2026-12-22',
+  order: 2,
+  category: 'Creative code',
+  excerpt: 'Rotate an arrow across a fixed square. Use the dot product to predict which pixels brighten and why a diagonal stripe can keep one shade.',
+  keywords: ['WebGL', 'linear algebra', 'dot product', 'fragment shader', 'gradient'],
+}
+
+export const previewSteps = [{id: 'gradient', label: 'Predict the bright edge', node: <DotGradientLesson />}]
+
+**Linear algebra in WebGL · Lesson 3**
+
+Keep the unit square from [lesson two](/writing/why-do-checks-get-wider), with its white dot at the top-right corner. This time, place an arrow at the center. Imagine walking across the square: each step along the arrow takes you toward a brighter shade. Start with the arrow pointing right. If you turn it a quarter turn counterclockwise, which edge will become brightest?
+
+<WritingPreviewCue id="gradient" />
+
+## Give each pixel a signed distance
+
+Pick the midpoint of the right edge. Measured from the square’s center, that point sits half a unit to the right and zero units up. Its offset is `(0.5, 0)`. With the unit arrow pointing right, its **dot product** with the arrow is `0.5 × 1 + 0 × 0 = 0.5`. That number tells you how far the offset reaches along the arrow. Behind the arrow’s starting point, the projection can be negative.
+
+Now turn the arrow straight up. Its direction becomes `(0, 1)`. The same point gives `0.5 × 0 + 0 × 1 = 0`, so it takes the middle shade. Every point on the top edge gives `0.5`: slide sideways along that edge and only the coordinate multiplied by zero changes.
+
+## Put the projection in a fragment shader
+
+```glsl
+vec2 offset = square - vec2(0.5);
+float projection = dot(offset, direction);
+float span = abs(direction.x) + abs(direction.y);
+float brightness = 0.5 + projection / span;
+```
+
+Subtracting the center makes its projection zero for every angle. The arrow uses `(cos(angle), sin(angle))`, so it always has length one. At a diagonal, opposite corners are farther apart along that direction than opposite edges are along a horizontal arrow. On this unit square, `span` is the distance between the smallest and largest projections. Dividing by it keeps the full dark-to-light range as you turn. Adding `0.5` puts the center at the middle shade.
+
+## Find two pixels with the same shade
+
+Set the arrow to **45°**. Its horizontal and vertical components are equal. Compare the top-left and bottom-right corners: at each one, equal positive and negative contributions cancel. The entire diagonal joining them shares the center’s shade. The brightest spot is now the top-right **corner**.
+
+Turn another half revolution to **225°**. The arrow reverses and the opposite corner becomes brightest. The same diagonal holds its shade. Moving perpendicular to the arrow adds zero to the dot product, however far you travel along that stripe.
