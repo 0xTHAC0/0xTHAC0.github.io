@@ -1,0 +1,46 @@
+import { BasisLesson } from '@/components/writings/BasisLesson'
+import { WritingPreviewCue } from '@/components/writings/WritingPreviewCue'
+
+export const writingMeta = {
+  id: 'where-does-the-corner-go',
+  title: 'Where does the corner go?',
+  date: '2026-12-22',
+  order: 0,
+  category: 'Creative code',
+  excerpt: 'Predict a shear before the shader draws it. Two arrows explain what each column of a 2D matrix does to a square.',
+  keywords: ['WebGL', 'linear algebra', 'basis vectors', 'vertex shader'],
+}
+
+export const previewSteps = [{ id: 'basis', label: 'Predict a corner', node: <BasisLesson /> }]
+
+**Linear algebra in WebGL · Lesson 1**
+
+Imagine a square cut from graph paper, with its bottom-left corner pinned at the origin. Its top-right corner is one step right and one step up. What happens to that corner if a step up now takes you half a unit to the right as well?
+
+<WritingPreviewCue id="basis" />
+
+In the demo, the orange arrow shows where a step right will take you. The mint arrow shows the new step up. Place the ring where you think the white dot will land, then reveal the square.
+
+## Read the columns as arrows
+
+The vertex shader applies this line to each corner. The two vectors passed to GLSL’s `mat2` constructor become its columns, in that order.
+
+```glsl
+vec2 point = mat2(right, up) * position;
+```
+
+Read the input coordinates as counts of steps. For any vertex at `(x, y)`, the shader takes `x * right + y * up`. At the marked corner both counts are one. Follow the orange arrow to `(1, 0)`, then take the mint step `(0.5, 1)`. You arrive at `(1.5, 1)`.
+
+Along the bottom edge, the count of up steps is zero. Along the top edge, it is one. The bottom stays put while the whole top edge slides half a unit to the right. That sideways slide is a **shear**.
+
+## Change one column
+
+After the reveal, drag the mint arrow until it points straight up to `(0, 1)`. With the orange arrow still at `(1, 0)`, every point lands where it started. Those two columns form the identity matrix. Now shorten the mint arrow. Look at which edge moves and which edge holds its position.
+
+For one more prediction, choose **Try a different corner**. The white dot moves to the top-left of a fresh unit square. Use its coordinates to decide how much each arrow contributes before you reveal it.
+
+## Next in the series
+
+**Lesson 2 · Why does dividing make checks wider?** Keep the square fixed and draw a checkerboard inside it. Trace which pattern coordinate supplies the color for each pixel, then use the inverse scale to predict the width of a check.
+
+**Lesson 3 · Which edge gets brighter?** Rotate a direction arrow across a gradient. Use the dot product of a point and the unit arrow to predict which edge brightens and where the brightness stays constant.
