@@ -1,0 +1,42 @@
+import { PivotLesson } from '@/components/writings/PivotLesson'
+import { WritingPreviewCue } from '@/components/writings/WritingPreviewCue'
+
+export const writingMeta = {
+  id: 'where-is-the-pivot',
+  title: 'Where does the corner go when the pivot moves?',
+  date: '2026-12-23',
+  order: 4,
+  category: 'Creative code',
+  excerpt: 'Pin the unit square at its center. Predict where the white corner lands after a quarter turn, then move the pin to the origin and trace the two arcs.',
+  keywords: ['WebGL', 'linear algebra', 'pivot', 'rotation', 'vertex shader'],
+}
+
+export const previewSteps = [{id: 'pivot', label: 'Compare the pivots', node: <PivotLesson />}]
+
+**Linear algebra in WebGL · Lesson 5**
+
+In [lesson four](/writing/which-transform-goes-first), a quarter turn around the origin sent the white corner from `(1, 1)` to `(−1, 1)`. Take the same square, move the pin to its center, and give it the same counterclockwise turn. Where will the white corner land this time?
+
+<WritingPreviewCue id="pivot" />
+
+## Count steps from the pin
+
+From the center at `(0.5, 0.5)`, the white corner is half a step right and half a step up. A quarter turn takes the rightward step upward and the upward step leftward. The rotated offset is `(−0.5, 0.5)`.
+
+That offset still starts at the pin. Add it to the center and the corner lands at **(0, 1)**. The square covers its original footprint again. The white dot is how you can tell which vertex moved there.
+
+## Read the vertex shader from the inside out
+
+```glsl
+vec2 point = pivot + R * (position - pivot);
+```
+
+Subtract the pivot to express the vertex as an offset. Rotate that offset with the same matrix used for a turn about the origin. Add the pivot to place the result back on the grid. You can check the formula at the pin itself: when `position == pivot`, the offset is zero, so the pin stays fixed at every angle.
+
+This is the composition from lesson four with two translations wrapped around a rotation. A 2×2 matrix alone always sends the origin to the origin. Turning around the center also moves the square’s bottom-left vertex, which started at the origin. Subtracting and restoring the pivot accounts for that shift.
+
+## Compare the arcs
+
+Set the angle to **45°**, then switch between **Center** and **Origin**. Watch the orange segment from the pin to the white corner. Its length stays constant during each turn. Moving the pin to the origin doubles that length, so the corner traces a larger arc.
+
+At **90°**, the offset from the origin turns from `(1, 1)` to `(−1, 1)`. Adding the origin leaves it there. The angle and rotation matrix match the center example exactly. What changed was the vector you asked the matrix to rotate.
