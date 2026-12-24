@@ -7,7 +7,7 @@ export function ProjectedSquare({
 }: {
   vertex: string
   uniform: string
-  value: number
+  value: number | number[]
   ndc: number
   reference: number
   referenceLabel: string
