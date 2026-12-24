@@ -1,0 +1,27 @@
+.meadow-lesson {
+  margin: 1.5rem 0;
+  padding: clamp(12px, 2vw, 22px);
+  background: #15231b;
+  color: #eef1df;
+  border-radius: 8px;
+  font: 0.9rem/1.45 system-ui, sans-serif;
+
+  label, figcaption { display: block; margin-top: 0.7rem; }
+  input { display: block; width: 100%; accent-color: #bcdb8b; }
+  output { font-variant-numeric: tabular-nums; }
+  button { color: #18231b; background: #caddac; border: 0; padding: 0.55rem 1rem; border-radius: 4px; cursor: pointer; }
+  figcaption { color: #d0d9c8; }
+}
+.meadow-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 0.7rem;
+  margin-bottom: 0.8rem;
+  canvas { display: block; width: 100%; height: auto; margin-top: 0.3rem; }
+}
+
+.meadow-noise__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

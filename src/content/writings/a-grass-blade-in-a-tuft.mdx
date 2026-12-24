@@ -1,88 +1,29 @@
-import { WritingBladeInTuftPreviewLazy } from '@/components/writings/WritingBladeInTuftPreviewLazy'
+import { WritingNoiseStudy } from '@/components/writings/WritingNoiseStudy'
+import { WritingStrokeStudy } from '@/components/writings/WritingStrokeStudy'
 import { WritingMeadowMiniStudies } from '@/components/writings/WritingMeadowMiniStudies'
 
 export const writingMeta = {
   id: 'a-grass-blade-in-a-tuft',
   order: -5,
-  title: 'Rendering a meadow with Three.js and GLSL',
+  title: 'How a WebGL meadow remembers where you mowed',
   date: '2026-12-01',
   category: 'Creative code',
   excerpt:
-    'How one instanced ribbon becomes a field of grass, why a gust moves whole tufts together, and how a texture remembers where you mowed.',
-  titleLines: ['Rendering a meadow', 'with Three.js and GLSL'],
+    'Follow one brush stroke through a Three.js and GLSL meadow, from a displacement texture to the bend of a single blade.',
+  titleLines: ['How a WebGL meadow remembers', 'where you mowed'],
   keywords: ['webgl', 'three.js', 'glsl', 'instancing', 'creative-code', 'shaders', 'procedural-plants'],
   asideParagraphs: [
-    'The blade study uses an approximate silhouette. Use Blade tuning in the live meadow to test the shader values in the article.',
-    'In the full meadow, drag across a patch and release. The quick flick and the slower recovery come from separate textures.',
+    'Inside a tuft, the circle halfway from the centre to the edge contains just a quarter of the area. A uniform random radius puts half the roots there. Using radius × √random puts a quarter there, giving each patch of ground an equal chance.',
   ],
 }
-
-export const preview = <WritingBladeInTuftPreviewLazy />
 
 [Open the interactive meadow](https://0xthac0.github.io/webgl-exp/) and brush a line through the grass. Watch the edges of the line as it closes. Neighbouring leaves spring back at slightly different speeds. Now mow the same patch. The wind keeps moving across it, but the short grass holds the shape of your stroke for several seconds.
 
 Those two gestures pose the same rendering problem. How can a stroke affect thousands of blades without finding and updating each one in JavaScript? I store the stroke in a texture and let each blade look up what happened at its root.
 
-## One ribbon, twelve vertices
-
-In [createMeadow.js](https://github.com/0xTHAC0/webgl-exp/blob/main/01-meadow/src/meadow/createMeadow.js), `stripGeometry(5)` makes six pairs of vertices. Each pair spans the width of a blade. Connecting adjacent pairs gives five quads, or ten triangles. Three.js draws the strip repeatedly with `InstancedBufferGeometry`.
-
-Each instance adds twelve 32-bit floats across four attributes. That works out to 48 bytes per blade for the instance data.
-
-- `aRoot` locates the blade in the field.
-- `aDir` packs its two-dimensional direction, length and lean.
-- `aVar` carries half-width, hue, flexibility and flutter phase.
-- `aVar2` supplies a colour variation and a blend weight for the two recovery speeds.
-
-The camera looks straight down. At 100 CSS pixels per world unit, widening the window reveals more ground. Eventually the blade count hits a budget. At that point the renderer scales the blades by `sqrt(wanted / bladeCount)`, capped at 1.7. If the budget allows half the desired count, each blade gets about 1.41 times as long and wide. Its projected area roughly doubles, which helps hide the missing blades.
-
-## Why grass grows in clumps
-
-The layout samples candidate tuft centres against a watercolour mask and three octaves of noise. Each accepted tuft shares a base height and colour. Its blades fan out in roughly even angular steps with a little jitter.
-
-```js
-const angle = spin + (b / blades) * TAU + (rand() - 0.5) * 0.9
-const offset = radius * Math.sqrt(rand())
-roots[placed * 2] = x + Math.cos(angle) * offset
-roots[placed * 2 + 1] = y + Math.sin(angle) * offset
-```
-
-Why the square root? Draw an imaginary circle halfway from the tuft centre to its edge. It contains a quarter of the area. A uniform random radius would put half the roots there. Taking the square root puts a quarter there, leaving enough space to see the individual leaves near the centre.
-
-## Bending a blade without moving its root
-
-In [shaders.js](https://github.com/0xTHAC0/webgl-exp/blob/main/01-meadow/src/meadow/shaders.js), `rest` is the horizontal offset of the resting tip. Wind and touch produce a new offset, `tip`. The vertex shader evaluates the centreline and its derivative at each row, with `t` running from zero at the root to one at the tip.
-
-```glsl
-vec2 c = rest * t + (tip - rest) * t * t;
-vec2 tang = rest + 2.0 * t * (tip - rest);
-```
-
-At the root, `c` is zero and the tangent is still `rest`. Halfway up, the blade has picked up a quarter of the tip displacement. At the top, it gets the full displacement. Rotate the normalized tangent by 90 degrees and you have the direction in which to spread the two edges of each row.
-
-The **Fullness** and **Tip taper** sliders control this factor in the width calculation.
-
-```glsl
-float taper = 1.0 - pow(t, uBladeFullness) * uTipTaper * (1.0 - 0.75 * stub);
-```
-
-In the live meadow, open **Blade tuning** and raise Fullness from 2 to 3. At the midpoint, the power term drops from 0.25 to 0.125, so the leaf stays broader. At the tip it stays at 1. A fresh cut sets `stub` close to 1, reducing the taper effect to a quarter. That gives the shortened leaf a blunt end. The fragment shader adds a pale edge there.
-
-The shader also raises the blade toward the camera as it grows. With depth testing enabled, a raised tip can cover the root of the next blade. This small difference in depth gives a top-down view much of its texture.
-
-## A gust shared by thousands of leaves
-
-The wind pass renders a 128 × 128 texture once per frame. Red and green hold the wind vector, blue stores gust strength, and alpha carries firefly light. The grass shader maps a world-space root into that texture.
-
-```glsl
-vec4 air = texture2D(uWind, (aRoot - uRect.xy) / uRect.zw);
-```
-
-That puts the expensive wind calculation at 16,384 locations per frame. Every vertex still pays for a texture lookup and its own bend. Nearby roots sample similar wind, while flexibility and phase give each blade a different response.
+<WritingStrokeStudy />
 
 ## Follow one brush stroke
-
-Lock the scene at midday by tapping its dot twice. Drag a short line through the grass, stop abruptly, and watch the leaves at the end of the stroke. Holding the light still makes the two recovery speeds easier to see.
 
 1. **Record the gesture.** The canvas pointer handler records the pointer position. On the next simulation step, the renderer updates two 256 × 256 displacement fields. Each cell describes a patch of ground, so even a dense tuft only needs one local disturbance.
 2. **Carry the bend forward.** Each field reads the previous frame from one render target and writes the next state into another. The renderer swaps the targets after the pass. This ping-pong buffering lets a bent patch keep moving after your hand leaves it.
@@ -93,11 +34,28 @@ vec2 uv = (p - uRect.xy) / uRect.zw;
 return vec4(texture2D(uSpring, uv).xy, texture2D(uSlow, uv).xy);
 ```
 
-All twelve vertices on a blade use the same root for this lookup. The blade’s own blend weight decides how much of each field reaches its tip. The quadratic centreline then distributes that movement along its length. That is why one gesture leaves a continuous stroke across the field while the individual leaves along its edge recover at different times.
+All twelve vertices on a blade use the same root for this lookup. The blade’s own blend weight decides how much of each field reaches its tip.
 
-Try the scythe along the same line. When you put it away, the short patch survives long after the bent blades around it stand upright. Cutting needs a different kind of memory.
+## From a root to a ribbon
+
+In [createMeadow.js](https://github.com/0xTHAC0/webgl-exp/blob/main/01-meadow/src/meadow/createMeadow.js), `stripGeometry(5)` makes six pairs of vertices. Each pair spans the width of a blade. Connecting adjacent pairs gives five quads, or ten triangles. Three.js draws the strip repeatedly with `InstancedBufferGeometry`. Each blade keeps its own root position, even in a tuft where the leaves share a base colour and height.
+
+Why does one spot fill with grass while another stays sparse? When the renderer places a tuft, it samples two layers of seeded value noise. The broad layer contributes 65%. The finer layer contributes 35% and varies 2.3 times as quickly across the ground. A higher combined value makes the renderer more likely to keep that tuft and give it more blades. You can see the two samples in the [meadow’s noise helper](https://github.com/0xTHAC0/webgl-exp/blob/main/01-meadow/src/meadow/noise.js) and try layering frequencies in [The Book of Shaders](https://thebookofshaders.com/13/).
+
+In [shaders.js](https://github.com/0xTHAC0/webgl-exp/blob/main/01-meadow/src/meadow/shaders.js), `rest` is the horizontal offset of the resting tip. Wind and touch produce a new offset, `tip`. The vertex shader evaluates the centreline and its derivative at each row, with `t` running from zero at the root to one at the tip.
+
+```glsl
+vec2 c = rest * t + (tip - rest) * t * t;
+vec2 tang = rest + 2.0 * t * (tip - rest);
+```
+
+At the root, `c` is zero and the tangent is still `rest`. Halfway up, the blade has picked up a quarter of the tip displacement. At the top, it gets the full displacement. Rotate the normalized tangent by 90 degrees and you have the direction in which to spread the two edges of each row.
+
+The shader also raises the blade toward the camera as it grows. With depth testing enabled, a raised tip can cover the root of the next blade. This small difference in depth gives a top-down view much of its texture.
 
 ## How a cut remembers eight seconds
+
+Mow the same line. A displacement can tell a blade which way to lean, but a cut must tell it how much length to lose and when to start growing again.
 
 Cutting uses another pair of 256 × 256 targets. The shader samples eight poses between the previous and current tool positions to fill gaps during a fast stroke. The red channel records the fraction removed, up to 0.85. A strong hit resets the green channel to eight seconds.
 
@@ -111,9 +69,29 @@ Once the delay expires, a fresh cut recovers about 0.078 of the original length 
 
 Flower stems read the same cut texture. The shader hides the head while the stem is short and brings it back as the cut fades. Sharing a texture keeps the flowers and grass in the same swath synchronized.
 
+## A gust shared by thousands of leaves
+
+Watch a gust cross the meadow. A whole band of grass leans together, then smaller ripples break up its edge. The wind shader samples **2D simplex noise** at two scales to shape that band. It slides the sample coordinates with time, so a tuft farther downwind feels the gust a moment later. A third sample adds a little sideways motion. For the underlying sampling routine, see [Ashima Arts’ 2D simplex GLSL](https://github.com/ashima/webgl-noise/blob/master/src/noise2D.glsl).
+
+<WritingNoiseStudy />
+
+The wind pass renders a 128 × 128 texture once per frame. Red and green hold the wind vector, blue stores gust strength, and alpha carries firefly light. The grass shader maps a world-space root into that texture.
+
+```glsl
+vec4 air = texture2D(uWind, (aRoot - uRect.xy) / uRect.zw);
+```
+
+That puts the expensive wind calculation at 16,384 locations per frame. Every vertex still pays for a texture lookup and its own bend. Nearby roots sample similar wind, while flexibility and phase give each blade a different response.
+
+For a related experiment with **Perlin noise**, try [Perlin noise as a field of vertical bars](/writing/perlin-noise-vertical-bars). Each bar turns one sample into a width, so you can read the shape of the field without the grass or lighting.
+
+### What a blade costs
+
+Each instance adds twelve 32-bit floats, or 48 bytes. Four attributes hold the root position, direction and length, blade shape, colour and response to wind and touch. The camera looks straight down at 100 CSS pixels per world unit. Once the field hits its blade budget, the renderer scales length and width by `sqrt(wanted / bladeCount)`, capped at 1.7. At half the desired count, each blade covers roughly twice the projected area.
+
 ## Try the pieces separately
 
-The studies below isolate wind, daylight and regrowth. The daylight study illustrates a flower opening through the day. In the full meadow, look for the separate effects of stem tilt, petal loss and mowing.
+Move the daylight slider to open the flower, then use regrowth to bring the cut grass back to full height. In the full meadow, look for the separate effects of stem tilt, petal loss and mowing.
 
 <WritingMeadowMiniStudies />
 
