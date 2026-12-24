@@ -1,0 +1,35 @@
+import { WorkedExample } from '../WorkedExample'
+import { FieldOfViewLesson } from '../demos/FieldOfViewLesson'
+
+# Where does the corner land with a wider field of view?
+
+Leave the square where lesson eight ended, 4 units in front of the camera. Its lower-left corner sits at the center of the viewport. Keep your eye in the same place and widen the angle between the top and bottom edges of your view. Follow the white corner.
+
+<FieldOfViewLesson />
+
+<WorkedExample title="Measure the slice of the scene" stage="Vertex" code="float focalScale = 1.0 / tan(radians(camera.y) * 0.5);">
+
+At 90°, the top edge of the view passes 4 units above the center at the square’s depth. The white corner is 1 unit up, so it reaches 1/4 of the way from the center to the top edge. At 120°, the view reaches about 6.93 units up. The same corner now reaches only 1/6.93 of that distance, about 0.144.
+
+</WorkedExample>
+
+## Why use half the angle?
+
+Picture a right triangle seen from the side. One leg runs from the camera straight ahead to the square, a distance of 4. The other runs from there up to the top edge of the view. The angle between the centerline and the top ray is **half the vertical field of view**. The triangle’s height is therefore `4 × tan(FOV / 2)`.
+
+The projection matrix scales clip x and y by `1 / tan(FOV / 2)` for this square viewport. Perspective division then divides both by 4. At 120°, the marked corner ends up at approximately (0.144, 0.144) in normalized device coordinates. The lower-left corner stays at (0, 0).
+
+## Compare the two camera controls
+
+In lesson eight, moving the square changed clip-space w. Here the corner stays at (1, 1, −4) in view space and w stays at 4. Widening the field of view fits more of the scene into the same viewport. Watch the focal scale as you drag from 120° back toward 90°.
+
+## Check your understanding
+
+Before setting the slider to 60°, predict whether the corner will lie inside or outside the dashed 90° outline.
+
+<details>
+<summary>Check your reasoning</summary>
+
+Outside. The half-angle is 30°, giving a focal scale of about 1.732. Dividing by 4 puts the corner at about (0.433, 0.433), farther from the center than the dashed corner at (0.25, 0.25).
+
+</details>

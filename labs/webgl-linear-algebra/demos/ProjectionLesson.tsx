@@ -21,8 +21,8 @@ export function ProjectionLesson() {
     <section className="workbench projection-lab" aria-label="Perspective projection experiment">
       <ProjectedSquare
         vertex={vertex}
-        uniform="distanceToCamera"
-        value={distance}
+        uniform="camera"
+        value={[distance, 90]}
         ndc={ndc}
         reference={0.5}
         referenceLabel="Outline at 2 units"
