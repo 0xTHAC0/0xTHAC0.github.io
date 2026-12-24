@@ -14,6 +14,21 @@ export const writingMeta = {
   coverSrc: "https://picsum.photos/seed/aod-kaleidoscope-studio/960/640",
 };
 
+export const preview = (
+  <video
+    src="/media/writings/aod-kaleidoscope.mp4"
+    aria-label="AOD Kaleidoscope Studio demo"
+    width="1620"
+    height="1200"
+    style={{ display: "block", width: "100%", height: "auto" }}
+    autoPlay
+    muted
+    loop
+    playsInline
+    controls
+  />
+);
+
 I wanted an always-on display experiment that did not treat the kaleidoscope as a black box. **AOD Kaleidoscope Studio** pairs the finished phone-sized view with the source texture and its sampling aperture, so the transformation stays visible while you play.
 
 The standalone project is public and intentionally has no build step: [view the source on GitHub](https://github.com/0xTHAC0/aod-kaleidoscope-studio). It runs from a single HTML entry point, with Canvas 2D doing all of the drawing.
