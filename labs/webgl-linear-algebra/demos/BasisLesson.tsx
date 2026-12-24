@@ -144,198 +144,210 @@ export function BasisLesson() {
   }
   const editable = exploring ? basis[control] : (guess ?? [0, 0])
   return (
-    <section className="basis-lesson" aria-label="Basis vector experiment">
-      <h3>
-        {second
-          ? 'Try the top-left corner'
-          : 'Where will the top-right corner land?'}
-      </h3>
-      <p>
-        {revealed
-          ? exploring
-            ? 'Drag either arrowhead to explore. The ring keeps your original guess.'
-            : 'Only the right arrow changed. This corner takes zero steps along it.'
-          : 'The dotted square shows the starting shape. Place your guess using the grid or the sliders.'}
-      </p>
-      <div className="basis-plot">
-        <ShaderSquare {...drawn} />
-        <svg
-          viewBox="0 0 400 400"
-          aria-label="Coordinate grid with basis arrows, original square and marked corner"
-          onPointerDown={pointerDown}
-          onLostPointerCapture={() => {
-            drag.current = null
-          }}
-          onPointerMove={(e) => {
-            if (e.currentTarget.hasPointerCapture(e.pointerId))
-              move(e, drag.current)
-          }}
-        >
-          <defs>
-            <pattern
-              id={id + 'grid'}
-              patternUnits="userSpaceOnUse"
-              width={unit / 2}
-              height={unit / 2}
-            >
-              <path d="M40 0H0V40" fill="none" stroke="#a9b9c3" opacity=".24" />
-            </pattern>
-            {arrows.map((a) => (
-              <marker
-                key={a}
-                id={id + a}
-                markerWidth="5"
-                markerHeight="5"
-                refX="4"
-                refY="2.5"
-                orient="auto"
+    <section
+      className="workbench basis-lesson"
+      aria-label="Basis vector experiment"
+    >
+      <div className="workbench-graph">
+        <div className="basis-plot">
+          <ShaderSquare {...drawn} />
+          <svg
+            viewBox="0 0 400 400"
+            aria-label="Coordinate grid with basis arrows, original square and marked corner"
+            onPointerDown={pointerDown}
+            onLostPointerCapture={() => {
+              drag.current = null
+            }}
+            onPointerMove={(e) => {
+              if (e.currentTarget.hasPointerCapture(e.pointerId))
+                move(e, drag.current)
+            }}
+          >
+            <defs>
+              <pattern
+                id={id + 'grid'}
+                patternUnits="userSpaceOnUse"
+                width={unit / 2}
+                height={unit / 2}
               >
-                <path d="M0 0L5 2.5 0 5Z" fill={colors[a]} />
-              </marker>
-            ))}
-          </defs>
-          <rect width={size} height={size} fill={'url(#' + id + 'grid)'} />
-          <path d="M0 200H400 M200 0V400" stroke="#888f9d" />
-          <g fill="#becad2" fontSize="12">
-            <text x="186" y="217">
-              0
-            </text>
-            <text x="277" y="217">
-              1
-            </text>
-            <text x="187" y="124">
-              1
-            </text>
-            <text x="385" y="217">
-              x
-            </text>
-            <text x="186" y="17">
-              y
-            </text>
-          </g>
-          <polygon
-            points={vertices.map(([x, y]) => sx(x) + ',' + sy(y)).join(' ')}
-            fill="none"
-            stroke="#c1eae1"
-            strokeWidth="2"
-          />
-          <rect
-            x="200"
-            y="120"
-            width="80"
-            height="80"
-            fill="none"
-            stroke="#fff"
-            strokeDasharray="3 5"
-          />
-          {arrows.map((a) => (
-            <g
-              key={a}
-              data-arrow={a}
-              style={{ cursor: exploring ? 'grab' : undefined }}
-            >
-              <line
-                x1={sx(0)}
-                y1={sy(0)}
-                x2={sx(basis[a][0])}
-                y2={sy(basis[a][1])}
-                stroke={colors[a]}
-                strokeWidth="3"
-                markerEnd={'url(#' + id + a + ')'}
-              />
-              <circle
-                cx={sx(basis[a][0])}
-                cy={sy(basis[a][1])}
-                r="14"
-                fill="transparent"
-              />
+                <path
+                  d="M40 0H0V40"
+                  fill="none"
+                  stroke="#a9b9c3"
+                  opacity=".24"
+                />
+              </pattern>
+              {arrows.map((a) => (
+                <marker
+                  key={a}
+                  id={id + a}
+                  markerWidth="5"
+                  markerHeight="5"
+                  refX="4"
+                  refY="2.5"
+                  orient="auto"
+                >
+                  <path d="M0 0L5 2.5 0 5Z" fill={colors[a]} />
+                </marker>
+              ))}
+            </defs>
+            <rect width={size} height={size} fill={'url(#' + id + 'grid)'} />
+            <path d="M0 200H400 M200 0V400" stroke="#888f9d" />
+            <g fill="#becad2" fontSize="12">
+              <text x="186" y="217">
+                0
+              </text>
+              <text x="277" y="217">
+                1
+              </text>
+              <text x="187" y="124">
+                1
+              </text>
+              <text x="385" y="217">
+                x
+              </text>
+              <text x="186" y="17">
+                y
+              </text>
             </g>
-          ))}
-          <g pointerEvents="none">
-            <circle
-              cx={sx(target[0])}
-              cy={sy(target[1])}
-              r="4.5"
-              fill="white"
+            <polygon
+              points={vertices.map(([x, y]) => sx(x) + ',' + sy(y)).join(' ')}
+              fill="none"
+              stroke="#c1eae1"
+              strokeWidth="2"
             />
-            {guess && (
+            <rect
+              x="200"
+              y="120"
+              width="80"
+              height="80"
+              fill="none"
+              stroke="#fff"
+              strokeDasharray="3 5"
+            />
+            {arrows.map((a) => (
+              <g
+                key={a}
+                data-arrow={a}
+                style={{ cursor: exploring ? 'grab' : undefined }}
+              >
+                <line
+                  x1={sx(0)}
+                  y1={sy(0)}
+                  x2={sx(basis[a][0])}
+                  y2={sy(basis[a][1])}
+                  stroke={colors[a]}
+                  strokeWidth="3"
+                  markerEnd={'url(#' + id + a + ')'}
+                />
+                <circle
+                  cx={sx(basis[a][0])}
+                  cy={sy(basis[a][1])}
+                  r="14"
+                  fill="transparent"
+                />
+              </g>
+            ))}
+            <g pointerEvents="none">
               <circle
-                cx={sx(guess[0])}
-                cy={sy(guess[1])}
-                r="8"
-                fill="none"
-                stroke="#ffe76d"
-                strokeWidth="2.5"
+                cx={sx(target[0])}
+                cy={sy(target[1])}
+                r="4.5"
+                fill="white"
               />
-            )}
-          </g>
-        </svg>
-      </div>
-      <div className="basis-values">
-        {arrows.map((a) => (
-          <span key={a} style={{ color: colors[a] }}>
-            {a} {format(basis[a])}
-          </span>
-        ))}
-      </div>
-      {(!revealed || exploring) && (
-        <fieldset>
-          <legend>{exploring ? 'Adjust an arrow' : 'Your prediction'}</legend>
-          {exploring && (
-            <select
-              aria-label="Arrow to adjust"
-              value={control}
-              onChange={(e) => setControl(e.target.value as Arrow)}
-            >
-              <option value="up">Up arrow</option>
-              <option value="right">Right arrow</option>
-            </select>
-          )}
-          {['x', 'y'].map((axis, i) => (
-            <label key={axis}>
-              {axis}
-              <input
-                aria-label={(exploring ? control : 'Prediction') + ' ' + axis}
-                type="range"
-                min={exploring ? -1.2 : -extent}
-                max={exploring ? 1.2 : extent}
-                step=".05"
-                value={editable[i]}
-                onChange={(e) => {
-                  const next: Point = [editable[0], editable[1]]
-                  next[i] = Number(e.target.value)
-                  if (exploring) setBasis({ ...basis, [control]: next })
-                  else setGuess(next)
-                }}
-              />
-              <output>{editable[i].toFixed(2)}</output>
-            </label>
+              {guess && (
+                <circle
+                  cx={sx(guess[0])}
+                  cy={sy(guess[1])}
+                  r="8"
+                  fill="none"
+                  stroke="#ffe76d"
+                  strokeWidth="2.5"
+                />
+              )}
+            </g>
+          </svg>
+        </div>
+        <div className="basis-values">
+          {arrows.map((a) => (
+            <span key={a} style={{ color: colors[a] }}>
+              {a} {format(basis[a])}
+            </span>
           ))}
-        </fieldset>
-      )}
-      <div aria-live="polite">
-        {revealed && guess && (
-          <p>
-            Guess {format(guess)} · Corner {format(corner)}
-            <br />
-            {second ? '0 × right + 1 × up' : '1 × right + 1 × up'}
-          </p>
+        </div>
+      </div>
+      <div className="workbench-controls">
+        <h2>
+          {second
+            ? 'Try the top-left corner'
+            : 'Where will the top-right corner land?'}
+        </h2>
+        <p>
+          {revealed
+            ? exploring
+              ? 'Drag either arrowhead to explore. The ring keeps your original guess.'
+              : 'Only the right arrow changed. This corner takes zero steps along it.'
+            : 'The dotted square shows the starting shape. Place your guess using the grid or the sliders.'}
+        </p>
+        {(!revealed || exploring) && (
+          <fieldset>
+            <legend>{exploring ? 'Adjust an arrow' : 'Your prediction'}</legend>
+            {exploring && (
+              <select
+                aria-label="Arrow to adjust"
+                value={control}
+                onChange={(e) => setControl(e.target.value as Arrow)}
+              >
+                <option value="up">Up arrow</option>
+                <option value="right">Right arrow</option>
+              </select>
+            )}
+            {['x', 'y'].map((axis, i) => (
+              <label key={axis}>
+                {axis}
+                <input
+                  aria-label={(exploring ? control : 'Prediction') + ' ' + axis}
+                  type="range"
+                  min={exploring ? -1.2 : -extent}
+                  max={exploring ? 1.2 : extent}
+                  step=".05"
+                  value={editable[i]}
+                  onChange={(e) => {
+                    const next: Point = [editable[0], editable[1]]
+                    next[i] = Number(e.target.value)
+                    if (exploring) setBasis({ ...basis, [control]: next })
+                    else setGuess(next)
+                  }}
+                />
+                <output>{editable[i].toFixed(2)}</output>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        <div aria-live="polite">
+          {revealed && guess && (
+            <p>
+              Guess {format(guess)} · Corner {format(corner)}
+              <br />
+              {second ? '0 × right + 1 × up' : '1 × right + 1 × up'}
+            </p>
+          )}
+        </div>
+        {!revealed ? (
+          <button disabled={!guess} onClick={() => setRevealed(true)}>
+            Reveal the corner
+          </button>
+        ) : (
+          <div className="basis-actions">
+            {!second && (
+              <button onClick={() => restart(true)}>
+                Try a different corner
+              </button>
+            )}
+            <button onClick={() => restart(false)}>Start again</button>
+          </div>
         )}
       </div>
-      {!revealed ? (
-        <button disabled={!guess} onClick={() => setRevealed(true)}>
-          Reveal the corner
-        </button>
-      ) : (
-        <div className="basis-actions">
-          {!second && (
-            <button onClick={() => restart(true)}>
-              Try a different corner
-            </button>
-          )}
-          <button onClick={() => restart(false)}>Start again</button>
-        </div>
-      )}
     </section>
   )
 }

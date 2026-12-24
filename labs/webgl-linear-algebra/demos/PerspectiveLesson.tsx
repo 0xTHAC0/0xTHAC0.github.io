@@ -19,11 +19,11 @@ export function PerspectiveLesson() {
   }
   return (
     <section
-      className="perspective-lab"
+      className="workbench perspective-lab"
       aria-label="Perspective division experiment"
     >
       <div
-        className="perspective-graph"
+        className="workbench-graph perspective-graph"
         role="img"
         aria-label={`Normalized device coordinates. White corner at (${coordinate}, ${coordinate}).`}
       >
@@ -72,6 +72,17 @@ export function PerspectiveLesson() {
               stroke="#b5e3d7"
               strokeWidth=".75"
             />
+            {revealed && w >= 1.5 && (
+              <text
+                x={105 + 100 * ndc}
+                y={95 - 100 * ndc}
+                fill="#e4f7ee"
+                fontSize="6"
+                fontFamily="monospace"
+              >
+                ({coordinate}, {coordinate})
+              </text>
+            )}
             <circle
               cx={100 + 100 * ndc}
               cy={100 - 100 * ndc}
@@ -87,7 +98,7 @@ export function PerspectiveLesson() {
           <span>Outline at w = 1</span>
         </div>
       </div>
-      <div className="perspective-controls">
+      <div className="workbench-controls perspective-controls">
         <h2>{revealed ? 'Follow the white corner' : 'Predict the corner'}</h2>
         {revealed ? (
           <>

@@ -1,3 +1,4 @@
+import { WorkedExample } from '../WorkedExample'
 import { BasisLesson } from '../demos/BasisLesson'
 
 # Where does the corner go?
@@ -5,6 +6,12 @@ import { BasisLesson } from '../demos/BasisLesson'
 Imagine a square cut from graph paper, with its bottom-left corner pinned at the origin. Its top-right corner is one step right and one step up. What happens to that corner if a step up now takes you half a unit to the right as well?
 
 <BasisLesson />
+
+<WorkedExample title="Follow a unit step" stage="Vertex" code="vec2 point = mat2(right, up) * position;">
+
+The white corner starts one step along each axis. When the up arrow tilts right, its horizontal component carries the corner with it.
+
+</WorkedExample>
 
 In the demo, the orange arrow shows where a step right will take you. The mint arrow shows the new step up. Place the ring where you think the white dot will land, then reveal the square.
 

@@ -1,3 +1,4 @@
+import { WorkedExample } from '../WorkedExample'
 import { HomogeneousLesson } from '../demos/HomogeneousLesson'
 
 # Why does translation leave a direction alone?
@@ -5,6 +6,12 @@ import { HomogeneousLesson } from '../demos/HomogeneousLesson'
 Take the white corner of the unit square from lesson five. Its coordinates, `(1, 1)`, tell you **where it is**. Now draw an arrow that goes one unit right and one unit up. Its components, also `(1, 1)`, tell you **how far to go**. Send both through a translation of `(1, −1)`. Which pair of numbers will change?
 
 <HomogeneousLesson />
+
+<WorkedExample title="Track the endpoints" stage="Vertex" code="direction = (T * vec3(1.0, 1.0, 0.0)).xy;">
+
+A moving arrow can still span one step right and one step up. The translation adds the same offset to both endpoints.
+
+</WorkedExample>
 
 ## Make the difference one number wide
 

@@ -1,3 +1,4 @@
+import { WorkedExample } from '../WorkedExample'
 import { PerspectiveLesson } from '../demos/PerspectiveLesson'
 
 # Where does the corner land after perspective division?
@@ -5,6 +6,12 @@ import { PerspectiveLesson } from '../demos/PerspectiveLesson'
 Keep the square from lesson six. Its white corner starts at the top right of the viewport. This time, leave its first three clip coordinates at `(1, 1, 0)` and change only the fourth. Make a prediction before revealing the result.
 
 <PerspectiveLesson />
+
+<WorkedExample title="Read the divide" stage="Vertex" code="gl_Position = vec4(position, 0.0, clipW);">
+
+At w = 2, the white corner travels halfway from the viewport center to its original position. Each side is half as long, and the area is one quarter.
+
+</WorkedExample>
 
 ## Follow one vertex through the divide
 
