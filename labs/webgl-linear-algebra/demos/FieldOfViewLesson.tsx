@@ -21,7 +21,7 @@ export function FieldOfViewLesson() {
 
   return (
     <section className="workbench fov-lab" aria-label="Field of view experiment">
-      <ProjectedSquare vertex={vertex} uniform="camera" value={[distance, angle]}
+      <ProjectedSquare vertex={vertex} uniform="camera" value={[distance, angle, 1]}
         ndc={ndc} reference={0.25} referenceLabel="Outline at 90°" showLabel={revealed} />
       <div className="workbench-controls perspective-controls">
         <h2>{revealed ? 'Explore the viewing angle' : 'Predict the corner'}</h2>

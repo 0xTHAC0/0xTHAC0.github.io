@@ -22,7 +22,7 @@ export function ProjectionLesson() {
       <ProjectedSquare
         vertex={vertex}
         uniform="camera"
-        value={[distance, 90]}
+        value={[distance, 90, 1]}
         ndc={ndc}
         reference={0.5}
         referenceLabel="Outline at 2 units"

@@ -39,3 +39,15 @@
   vertical-align: middle;
   background: none;
 }
+
+.aspect-stage {
+  width: min(100%, 580px);
+  display: flex;
+  justify-content: center;
+}
+.aspect-stage .aspect-viewport {
+  flex: none;
+  outline: 1px solid #708b8c;
+  background-size: auto;
+  background-image: none;
+}
