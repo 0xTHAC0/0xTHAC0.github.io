@@ -310,3 +310,137 @@ footer {
     height: 30px;
   }
 }
+
+:root {
+  --forest: #225241;
+  --line: #c2c7b8;
+  --pale-green: #e4eddf;
+}
+:focus-visible {
+  outline: 3px solid #ab521f;
+  outline-offset: 3px;
+}
+.skip-link {
+  position: absolute;
+  z-index: 8;
+  top: 8px;
+  padding: 10px 18px;
+  background: white;
+  transform: translateY(-160%);
+}
+.skip-link:focus {
+  transform: none;
+}
+nav summary,
+.workbench-controls button,
+.workbench-controls select {
+  min-height: 44px;
+}
+nav summary {
+  align-content: center;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+nav details[open] summary,
+nav summary:hover {
+  background: var(--pale-green);
+}
+nav ol {
+  list-style: none;
+  padding: 6px;
+  border-radius: 8px;
+  width: min(285px, 88vw);
+}
+nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  min-height: 44px;
+  border-radius: 4px;
+  text-decoration: none;
+}
+nav a span {
+  font: 13px ui-monospace, monospace;
+}
+nav a:hover,
+nav a[aria-current] {
+  background: var(--pale-green);
+}
+.chapter-line {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+.chapter-line span,
+.shader-note span {
+  font-size: 12px;
+}
+.chapter-line strong {
+  font-size: 14px;
+  color: var(--forest);
+}
+.lesson-progress {
+  display: flex;
+  gap: 3px;
+  margin-left: auto;
+}
+.lesson-progress i {
+  width: 14px;
+  height: 4px;
+  background: var(--line);
+}
+.lesson-progress .filled {
+  background: var(--forest);
+}
+h1 {
+  text-wrap: balance;
+}
+article > p {
+  max-width: 68ch;
+}
+.workbench-controls label:has(input[type='radio']) {
+  flex-wrap: nowrap;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.workbench-controls label:has(input[type='radio']:checked) {
+  background: var(--pale-green);
+  border-color: var(--forest);
+}
+.workbench-controls label:has(input[type='radio']:focus-visible) {
+  outline: 3px solid #ab521f;
+  outline-offset: 2px;
+}
+.workbench-controls button:enabled {
+  background: var(--forest);
+  color: white;
+}
+.workbench-controls button:enabled:hover {
+  background: #143e30;
+}
+.workbench-controls dl {
+  padding: 12px 16px;
+  border: 0;
+  border-left: 3px solid #74927c;
+  background: #edf0e6;
+}
+.workbench-controls dd:last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 500px) {
+  .lesson-progress {
+    display: none;
+  }
+  .reader-brand {
+    max-width: 13em;
+  }
+  nav summary {
+    white-space: nowrap;
+    padding-inline: 9px;
+  }
+}

@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client'
-import type { ComponentType } from 'react'
+import { lazy, Suspense, type ComponentType } from 'react'
+import { LearningPath } from './LearningPath'
 import './reader.css'
 
 const topics = [
@@ -13,11 +14,10 @@ const topics = [
 ]
 const modules = import.meta.glob<{ default: ComponentType }>(
   './lessons/*.mdx',
-  { eager: true },
 )
 const chapters = Object.keys(modules)
   .sort()
-  .map((path) => modules[path].default)
+  .map((path) => lazy(modules[path]))
 const number = Number(new URLSearchParams(location.search).get('lesson'))
 const current =
   Number.isInteger(number) && number >= 1 && number <= chapters.length
@@ -28,38 +28,28 @@ document.title = topics[current - 1] + ' · Linear algebra in WebGL'
 
 createRoot(document.getElementById('root')!).render(
   <>
+    <a className="skip-link" href="#lesson">Skip to lesson</a>
     <header>
       <strong className="reader-brand">
         <span aria-hidden="true">◩</span> Linear algebra in WebGL
       </strong>
-      <nav aria-label="Learning path">
-        <details>
-          <summary>Learning path</summary>
-          <ol>
-            {topics.map((topic, i) => (
-              <li key={topic}>
-                <a
-                  href={'?lesson=' + (i + 1)}
-                  aria-current={current === i + 1 ? 'page' : undefined}
-                >
-                  {topic}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </details>
-      </nav>
+      <LearningPath topics={topics} current={current} />
     </header>
-    <article>
+    <article id="lesson" tabIndex={-1}>
       <div className="chapter-line">
         <span>
           Lesson {current} of {chapters.length}
         </span>
-        {current > 1 && (
-          <a href={'?lesson=' + (current - 1)}>← {topics[current - 2]}</a>
-        )}
+        <strong>{topics[current - 1]}</strong>
+        <div className="lesson-progress" aria-hidden="true">
+          {topics.map((topic, i) => (
+            <i key={topic} className={i < current ? 'filled' : undefined} />
+          ))}
+        </div>
       </div>
-      <Chapter />
+      <Suspense fallback={<p role="status">Loading lesson…</p>}>
+        <Chapter />
+      </Suspense>
     </article>
     <footer>
       {current > 1 && (
