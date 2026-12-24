@@ -1,11 +1,4 @@
 .basis-lesson {
-  background: #152025;
-  color: #eef3f2;
-  padding: clamp(12px, 2vw, 24px);
-  border-radius: 8px;
-  font:
-    15px/1.5 system-ui,
-    sans-serif;
   .basis-plot {
     position: relative;
     width: min(100%, 42vh);
@@ -32,42 +25,5 @@
   .basis-values {
     justify-content: center;
     font: 13px/2.5 monospace;
-  }
-  fieldset {
-    margin: 0.5em 0 1em;
-    padding: 0.5em 0.8em;
-    border: 1px solid #697c81;
-  }
-  label {
-    display: flex;
-    align-items: center;
-    gap: 0.6em;
-  }
-  input {
-    flex: 1;
-    min-width: 0;
-    accent-color: #90e7d4;
-  }
-  output {
-    min-width: 3em;
-    font-variant-numeric: tabular-nums;
-  }
-  button,
-  select {
-    border-radius: 4px;
-    background: #dfefea;
-    color: #152025;
-    border: 0;
-    padding: 0.55em 0.85em;
-    cursor: pointer;
-  }
-  button:disabled {
-    opacity: 0.55;
-    cursor: default;
-  }
-  h3,
-  p {
-    color: inherit;
-    margin: 0 0 0.7em;
   }
 }

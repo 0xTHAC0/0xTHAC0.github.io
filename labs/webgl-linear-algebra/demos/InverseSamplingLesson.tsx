@@ -40,67 +40,71 @@ export function InverseSamplingLesson() {
   }
   return (
     <section
-      className="basis-lesson inverse-lesson"
+      className="workbench basis-lesson inverse-lesson"
       aria-label="Checkerboard prediction"
     >
-      <h3>How many columns will fit?</h3>
-      <p>
-        The square starts with eight checks across. Predict what happens when
-        the shader samples at half the horizontal coordinate.
-      </p>
-      <CheckerSquare factor={current} />
-      <div className="basis-values" aria-live="polite">
-        <span>x lookup × {current}</span>
-        <span>{8 * current} columns · 8 rows</span>
+      <div className="workbench-graph">
+        <CheckerSquare factor={current} />
+        <div className="basis-values" aria-live="polite">
+          <span>x lookup × {current}</span>
+          <span>{8 * current} columns · 8 rows</span>
+        </div>
       </div>
-      {!revealed ? (
-        <>
-          <fieldset>
-            <legend>Your prediction</legend>
-            <div className="inverse-options">
-              {predictions.map((option) => (
-                <label key={option}>
-                  <input
-                    type="radio"
-                    name="checker-prediction"
-                    checked={guess === option}
-                    onChange={() => setGuess(option)}
-                  />
-                  {option}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <button disabled={!guess} onClick={() => setRevealed(true)}>
-            Reveal the checkerboard
-          </button>
-        </>
-      ) : (
-        <>
-          <p role="status">
-            You predicted {guess}. At half the lookup rate, four columns fit.
-            Each check is twice as wide and its height stays the same.
-          </p>
-          <label>
-            Explore the horizontal lookup
-            <select
-              value={factor}
-              onChange={(event) => setFactor(Number(event.target.value))}
-            >
-              {factors.map((value) => (
-                <option key={value} value={value}>
-                  {value} ×
-                </option>
-              ))}
-            </select>
-          </label>
-          <p>
-            First color change at x = 1/{8 * current}. The white corner stays at
-            (1, 1).
-          </p>
-          <button onClick={reset}>Try the prediction again</button>
-        </>
-      )}
+      <div className="workbench-controls">
+        <h2>How many columns will fit?</h2>
+        <p>
+          The square starts with eight checks across. Predict what happens when
+          the shader samples at half the horizontal coordinate.
+        </p>
+        {!revealed ? (
+          <>
+            <fieldset>
+              <legend>Your prediction</legend>
+              <div className="inverse-options">
+                {predictions.map((option) => (
+                  <label key={option}>
+                    <input
+                      type="radio"
+                      name="checker-prediction"
+                      checked={guess === option}
+                      onChange={() => setGuess(option)}
+                    />
+                    {option}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <button disabled={!guess} onClick={() => setRevealed(true)}>
+              Reveal the checkerboard
+            </button>
+          </>
+        ) : (
+          <>
+            <p role="status">
+              You predicted {guess}. At half the lookup rate, four columns fit.
+              Each check is twice as wide and its height stays the same.
+            </p>
+            <label>
+              Explore the horizontal lookup
+              <select
+                value={factor}
+                onChange={(event) => setFactor(Number(event.target.value))}
+              >
+                {factors.map((value) => (
+                  <option key={value} value={value}>
+                    {value} ×
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p>
+              First color change at x = 1/{8 * current}. The white corner stays
+              at (1, 1).
+            </p>
+            <button onClick={reset}>Try the prediction again</button>
+          </>
+        )}
+      </div>
     </section>
   )
 }

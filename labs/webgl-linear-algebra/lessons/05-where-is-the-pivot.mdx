@@ -1,3 +1,4 @@
+import { WorkedExample } from '../WorkedExample'
 import { PivotLesson } from '../demos/PivotLesson'
 
 # Where does the corner go when the pivot moves?
@@ -5,6 +6,12 @@ import { PivotLesson } from '../demos/PivotLesson'
 In lesson four, a quarter turn around the origin sent the white corner from `(1, 1)` to `(−1, 1)`. Take the same square, move the pin to its center, and give it the same counterclockwise turn. Where will the white corner land this time?
 
 <PivotLesson />
+
+<WorkedExample title="Follow the pin" stage="Vertex" code="vec2 point = pivot + R * (position - pivot);">
+
+The marked corner traces a shorter arc around the center. After a quarter turn it reaches (0, 1), even though the square covers its original footprint.
+
+</WorkedExample>
 
 ## Count steps from the pin
 

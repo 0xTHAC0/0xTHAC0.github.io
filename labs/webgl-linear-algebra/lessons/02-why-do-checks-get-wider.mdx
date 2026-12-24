@@ -1,3 +1,4 @@
+import { WorkedExample } from '../WorkedExample'
 import { InverseSamplingLesson } from '../demos/InverseSamplingLesson'
 
 # Why does dividing make checks wider?
@@ -5,6 +6,12 @@ import { InverseSamplingLesson } from '../demos/InverseSamplingLesson'
 In lesson one, the white dot followed a vertex as the square sheared. Here the same unit square fills the view. Pin its white corner at `(1, 1)` and paint eight checks across each row. Now change just one line in the fragment shader: for a pixel at `(x, y)`, look up the pattern at `(x / 2, y)`. How many columns will you see?
 
 <InverseSamplingLesson />
+
+<WorkedExample title="Count the checks" stage="Fragment" code="vec2 pattern = inverseScale * square;">
+
+At half the horizontal lookup rate, walking across the whole square samples only half the pattern. Four of the original eight columns fill the width.
+
+</WorkedExample>
 
 ## Follow the first color change
 

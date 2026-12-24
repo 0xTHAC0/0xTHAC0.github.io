@@ -1,3 +1,4 @@
+import { WorkedExample } from '../WorkedExample'
 import { DotGradientLesson } from '../demos/DotGradientLesson'
 
 # Which edge gets brighter?
@@ -5,6 +6,12 @@ import { DotGradientLesson } from '../demos/DotGradientLesson'
 Keep the unit square from lesson two, with its white dot at the top-right corner. This time, place an arrow at the center. Imagine walking across the square: each step along the arrow takes you toward a brighter shade. Start with the arrow pointing right. If you turn it a quarter turn counterclockwise, which edge will become brightest?
 
 <DotGradientLesson />
+
+<WorkedExample title="Read the direction" stage="Fragment" code="float projection = dot(offset, direction);">
+
+At 90°, every point along the top edge reaches equally far up the arrow. That entire edge gets the brightest shade.
+
+</WorkedExample>
 
 ## Give each pixel a signed distance
 

@@ -1,3 +1,4 @@
+import { WorkedExample } from '../WorkedExample'
 import { CompositionLesson } from '../demos/CompositionLesson'
 
 # Which transform goes first?
@@ -5,6 +6,12 @@ import { CompositionLesson } from '../demos/CompositionLesson'
 Take the unit square from lesson one. Pin its bottom-left corner at the origin and mark its top-right corner white. Give the square a quarter turn counterclockwise. Now stretch it horizontally, doubling its distance from the vertical axis. Where did the white corner go?
 
 <CompositionLesson />
+
+<WorkedExample title="Compare the landings" stage="Vertex" code="vec2 point = S * R * position;">
+
+The same quarter turn and horizontal stretch put the corner at (−2, 1) in one order and (−1, 2) in the other. Trace where it stops after the first step.
+
+</WorkedExample>
 
 ## Follow the middle point
 
