@@ -1,0 +1,12 @@
+:root { color-scheme: dark; font: 17px/1.65 system-ui, sans-serif; background: #101a1e; color: #edf3ef; }
+body { margin: 0; }
+main { max-width: 48rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem); }
+header, footer { border-block: 1px solid #516565; padding-block: 1rem; }
+nav ol { display: flex; flex-wrap: wrap; gap: .2em 2em; padding-left: 1.5em; }
+a, summary { color: #a2e6d6; }
+a[aria-current] { color: #ffbe88; font-weight: 700; }
+h1, h2 { line-height: 1.2; }
+article { padding-block: 1rem 2rem; }
+article pre { overflow-x: auto; padding: 1rem; background: #19282f; }
+summary { cursor: pointer; }
+footer { display: flex; gap: 1em; justify-content: space-between; flex-wrap: wrap; }

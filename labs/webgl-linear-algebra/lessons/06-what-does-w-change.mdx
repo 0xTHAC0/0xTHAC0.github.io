@@ -1,0 +1,40 @@
+import { HomogeneousLesson } from '../demos/HomogeneousLesson'
+
+# Why does translation leave a direction alone?
+
+Take the white corner of the unit square from lesson five. Its coordinates, `(1, 1)`, tell you **where it is**. Now draw an arrow that goes one unit right and one unit up. Its components, also `(1, 1)`, tell you **how far to go**. Send both through a translation of `(1, −1)`. Which pair of numbers will change?
+
+<HomogeneousLesson />
+
+## Make the difference one number wide
+
+In two dimensions, homogeneous coordinates give the shader a third component, called `w`. Use `(x, y, 1)` for a point in ordinary grid units. Use `(dx, dy, 0)` for a displacement. Here is the translation matrix in GLSL; each argument supplies one column.
+
+```glsl
+mat3 T = mat3(vec3(1.0, 0.0, 0.0),
+              vec3(0.0, 1.0, 0.0),
+              vec3(tx,  ty,  1.0));
+vec3 corner = T * vec3(1.0, 1.0, 1.0);
+vec3 arrow  = T * vec3(1.0, 1.0, 0.0);
+```
+
+Read the product as `(x + tx*w, y + ty*w, w)`. The corner takes one copy of the translation: `(1 + 1, 1 − 1, 1) = (2, 0, 1)`. The direction takes zero copies: `(1 + 0, 1 + 0, 0) = (1, 1, 0)`. A single matrix can now express the shift that a 2×2 matrix alone could never give the origin.
+
+## Move the arrow’s tail
+
+Choose **On square** and move either translation slider. The orange arrow travels with the square because you attached its tail to a **point**. Look at the gap from tail to tip: it stays one unit right and one up.
+
+For the original move, the tail goes from `(0, 0)` to `(1, −1)` and the tip goes from `(1, 1)` to `(2, 0)`. Subtract the translated tail from the translated tip and you get `(1, 1)` again. The two copies of the translation cancel. In homogeneous coordinates, subtracting these two points also gives the direction its last coordinate: `1 − 1 = 0`.
+
+A rotation or stretch can still change the arrow’s components. Setting `w = 0` drops the translation column specifically. That same convention carries into 3D shaders, where points and directions have four components and the translation lives in the fourth column.
+
+## Check your understanding
+
+Translate by (−2, 3). Predict the results for a point and a direction that both start with xy = (1, 1). Then connect the result to the pivot formula.
+
+<details>
+<summary>Check your reasoning</summary>
+
+The point becomes (−1, 4); the direction stays (1, 1). In the pivot lesson, position minus pivot subtracts two points: its w is 1 − 1 = 0. Rotate that offset, then add the pivot point to get a position again.
+
+</details>

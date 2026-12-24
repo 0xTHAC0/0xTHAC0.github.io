@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { UnitSquareCanvas } from './UnitSquareCanvas'
-import vertex from '@/shaders/writing-demos/pivot-square.vert?raw'
+import vertex from '../shaders/pivot-square.vert?raw'
 import './BasisLesson.scss'
 
 const fragment =

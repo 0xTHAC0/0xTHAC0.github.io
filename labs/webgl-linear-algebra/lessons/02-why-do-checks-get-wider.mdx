@@ -1,23 +1,10 @@
-import { InverseSamplingLesson } from '@/components/writings/InverseSamplingLesson'
-import { WritingPreviewCue } from '@/components/writings/WritingPreviewCue'
+import { InverseSamplingLesson } from '../demos/InverseSamplingLesson'
 
-export const writingMeta = {
-  id: 'why-do-checks-get-wider',
-  title: 'Why does dividing make checks wider?',
-  date: '2026-12-22',
-  order: 1,
-  category: 'Creative code',
-  excerpt: 'Halve the horizontal sampling coordinate and predict how many checkerboard columns will fit inside a fixed square. Follow one color boundary to see the inverse matrix at work.',
-  keywords: ['WebGL', 'linear algebra', 'inverse matrix', 'fragment shader', 'checkerboard'],
-}
+# Why does dividing make checks wider?
 
-export const previewSteps = [{ id: 'checker', label: 'Predict the checkerboard', node: <InverseSamplingLesson /> }]
+In lesson one, the white dot followed a vertex as the square sheared. Here the same unit square fills the view. Pin its white corner at `(1, 1)` and paint eight checks across each row. Now change just one line in the fragment shader: for a pixel at `(x, y)`, look up the pattern at `(x / 2, y)`. How many columns will you see?
 
-**Linear algebra in WebGL · Lesson 2**
-
-In [lesson one](/writing/where-does-the-corner-go), the white dot followed a vertex as the square sheared. Here the same unit square fills the view. Pin its white corner at `(1, 1)` and paint eight checks across each row. Now change just one line in the fragment shader: for a pixel at `(x, y)`, look up the pattern at `(x / 2, y)`. How many columns will you see?
-
-<WritingPreviewCue id="checker" />
+<InverseSamplingLesson />
 
 ## Follow the first color change
 
@@ -54,4 +41,13 @@ Taking the reciprocal of a scale works here because the axes scale independently
 
 Set the horizontal lookup to **2 ×**. Before you count the columns, find the screen position where `2 * x = 1/8`. That first boundary tells you the width of every check. Watch the white corner as you switch between scales: all the motion belongs to the pattern inside it.
 
-**[Next · Which edge gets brighter?](/writing/which-edge-gets-brighter)** In lesson three, a direction arrow and a dot product will turn positions on the square into a gradient.
+## Check your understanding
+
+An eight-column checkerboard should show two columns inside the square. What horizontal lookup factor will do that?
+
+<details>
+<summary>Check your reasoning</summary>
+
+Use 0.25. The pattern coordinate reaches its first boundary at 1/8 when the square coordinate reaches 1/2. Each visible check occupies half the width.
+
+</details>
