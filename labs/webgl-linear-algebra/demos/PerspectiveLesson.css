@@ -1,0 +1,128 @@
+.perspective-lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  border: 1px solid #425c5c;
+  border-radius: 12px;
+  background: #142325;
+  overflow: hidden;
+  margin: 1.5rem 0;
+  color: #edf5f3;
+}
+.perspective-graph {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.5rem;
+  background: #101e20;
+}
+.perspective-viewport {
+  position: relative;
+  aspect-ratio: 1;
+  background-color: #152728;
+  background-image:
+    linear-gradient(#344a4988 1px, transparent 1px),
+    linear-gradient(90deg, #344a4988 1px, transparent 1px);
+  background-size: 12.5% 12.5%;
+}
+.perspective-viewport canvas,
+.perspective-viewport svg {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+}
+.perspective-viewport svg {
+  overflow: visible;
+}
+.perspective-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1em;
+  margin-top: 1em;
+  font-size: 0.76rem;
+  color: #c3d9d4;
+}
+.perspective-key span::before {
+  content: '';
+  display: inline-block;
+  width: 0.9em;
+  height: 0.6em;
+  margin-right: 0.4em;
+  background: #317468;
+}
+.perspective-key span + span::before {
+  height: 0;
+  border-top: 2px dashed #ffbd83;
+  vertical-align: middle;
+  background: none;
+}
+.perspective-controls {
+  padding: 1.4rem;
+  font-size: 0.95rem;
+}
+.perspective-controls h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.perspective-controls p {
+  line-height: 1.5;
+}
+.perspective-controls fieldset {
+  border: 0;
+  margin: 1rem 0;
+  padding: 0;
+}
+.perspective-controls legend,
+.perspective-controls dt {
+  font-size: 0.8rem;
+  color: #bfd3cf;
+}
+.perspective-controls label {
+  display: block;
+  margin: 0.4em 0;
+}
+.perspective-controls input {
+  accent-color: #9ce4cf;
+}
+.perspective-controls input[type='radio'] {
+  margin-right: 0.6em;
+}
+.perspective-controls input[type='range'] {
+  display: block;
+  width: 100%;
+}
+.perspective-controls output {
+  float: right;
+  color: #9ce4cf;
+}
+.perspective-controls dd {
+  margin: 0 0 0.5em;
+  font: 1rem/1.5 monospace;
+}
+.perspective-controls button {
+  background: #b5ecd9;
+  color: #142c26;
+  border: 0;
+  border-radius: 5px;
+  padding: 0.65em 0.95em;
+  cursor: pointer;
+  font: inherit;
+}
+.perspective-controls button:disabled {
+  opacity: 0.5;
+}
+@media (max-width: 640px) {
+  .perspective-lab {
+    grid-template-columns: 1fr;
+  }
+  .perspective-graph {
+    padding: 1.1rem;
+  }
+  .perspective-viewport {
+    width: min(100%, 270px);
+    margin: auto;
+  }
+  .perspective-controls {
+    padding: 1.1rem;
+  }
+}

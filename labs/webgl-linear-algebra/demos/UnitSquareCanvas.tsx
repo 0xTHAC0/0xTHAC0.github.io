@@ -17,7 +17,7 @@ export function UnitSquareCanvas({
   vertex?: string
   fragment: string
   uniform: string
-  value: number[]
+  value: number | number[]
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const scene = useRef<{

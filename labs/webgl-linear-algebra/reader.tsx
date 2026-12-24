@@ -9,6 +9,7 @@ const topics = [
   'Matrix composition',
   'Rotation around a pivot',
   'Points and directions',
+  'Perspective division',
 ]
 const modules = import.meta.glob<{ default: ComponentType }>(
   './lessons/*.mdx',
