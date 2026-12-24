@@ -1,23 +1,10 @@
-import { BasisLesson } from '@/components/writings/BasisLesson'
-import { WritingPreviewCue } from '@/components/writings/WritingPreviewCue'
+import { BasisLesson } from '../demos/BasisLesson'
 
-export const writingMeta = {
-  id: 'where-does-the-corner-go',
-  title: 'Where does the corner go?',
-  date: '2026-12-22',
-  order: 0,
-  category: 'Creative code',
-  excerpt: 'Predict a shear before the shader draws it. Two arrows explain what each column of a 2D matrix does to a square.',
-  keywords: ['WebGL', 'linear algebra', 'basis vectors', 'vertex shader'],
-}
-
-export const previewSteps = [{ id: 'basis', label: 'Predict a corner', node: <BasisLesson /> }]
-
-**Linear algebra in WebGL · Lesson 1**
+# Where does the corner go?
 
 Imagine a square cut from graph paper, with its bottom-left corner pinned at the origin. Its top-right corner is one step right and one step up. What happens to that corner if a step up now takes you half a unit to the right as well?
 
-<WritingPreviewCue id="basis" />
+<BasisLesson />
 
 In the demo, the orange arrow shows where a step right will take you. The mint arrow shows the new step up. Place the ring where you think the white dot will land, then reveal the square.
 
@@ -39,8 +26,13 @@ After the reveal, drag the mint arrow until it points straight up to `(0, 1)`. W
 
 For one more prediction, choose **Try a different corner**. The white dot moves to the top-left of a fresh unit square. Use its coordinates to decide how much each arrow contributes before you reveal it.
 
-## Next in the series
+## Check your understanding
 
-**[Lesson 2 · Why does dividing make checks wider?](/writing/why-do-checks-get-wider)** Keep the square fixed and draw a checkerboard inside it. Trace which pattern coordinate supplies the color for each pixel, then use the inverse scale to predict the width of a check.
+If right is (2, 0) and up is (0, 1), where does the vertex (0.5, 1) land?
 
-**[Lesson 3 · Which edge gets brighter?](/writing/which-edge-gets-brighter)** Rotate a direction arrow across a gradient. Use the dot product of a point and the unit arrow to predict which edge brightens and where the brightness stays constant.
+<details>
+<summary>Check your reasoning</summary>
+
+Half a step along right gives (1, 0). One step along up gives (0, 1). Adding them lands at (1, 1).
+
+</details>

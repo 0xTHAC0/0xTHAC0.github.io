@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { UnitSquareCanvas } from './UnitSquareCanvas'
-import checkerFragment from '@/shaders/writing-demos/inverse-checker.frag?raw'
+import checkerFragment from '../shaders/inverse-checker.frag?raw'
 import './BasisLesson.scss'
 import './InverseSamplingLesson.scss'
 

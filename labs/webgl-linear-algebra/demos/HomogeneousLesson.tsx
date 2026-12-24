@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { UnitSquareCanvas } from './UnitSquareCanvas'
-import vertex from '@/shaders/writing-demos/homogeneous-square.vert?raw'
-import fragment from '@/shaders/writing-demos/homogeneous-square.frag?raw'
+import vertex from '../shaders/homogeneous-square.vert?raw'
+import fragment from '../shaders/homogeneous-square.frag?raw'
 import './BasisLesson.scss'
 
 const choices = ['Only the corner', 'Only the direction', 'Both']

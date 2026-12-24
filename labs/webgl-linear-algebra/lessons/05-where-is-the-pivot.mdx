@@ -1,23 +1,10 @@
-import { PivotLesson } from '@/components/writings/PivotLesson'
-import { WritingPreviewCue } from '@/components/writings/WritingPreviewCue'
+import { PivotLesson } from '../demos/PivotLesson'
 
-export const writingMeta = {
-  id: 'where-is-the-pivot',
-  title: 'Where does the corner go when the pivot moves?',
-  date: '2026-12-23',
-  order: 4,
-  category: 'Creative code',
-  excerpt: 'Pin the unit square at its center. Predict where the white corner lands after a quarter turn, then move the pin to the origin and trace the two arcs.',
-  keywords: ['WebGL', 'linear algebra', 'pivot', 'rotation', 'vertex shader'],
-}
+# Where does the corner go when the pivot moves?
 
-export const previewSteps = [{id: 'pivot', label: 'Compare the pivots', node: <PivotLesson />}]
+In lesson four, a quarter turn around the origin sent the white corner from `(1, 1)` to `(−1, 1)`. Take the same square, move the pin to its center, and give it the same counterclockwise turn. Where will the white corner land this time?
 
-**Linear algebra in WebGL · Lesson 5**
-
-In [lesson four](/writing/which-transform-goes-first), a quarter turn around the origin sent the white corner from `(1, 1)` to `(−1, 1)`. Take the same square, move the pin to its center, and give it the same counterclockwise turn. Where will the white corner land this time?
-
-<WritingPreviewCue id="pivot" />
+<PivotLesson />
 
 ## Count steps from the pin
 
@@ -41,4 +28,13 @@ Set the angle to **45°**, then switch between **Center** and **Origin**. Watch 
 
 At **90°**, the offset from the origin turns from `(1, 1)` to `(−1, 1)`. Adding the origin leaves it there. The angle and rotation matrix match the center example exactly. What changed was the vector you asked the matrix to rotate.
 
-**[Next · Why does translation leave a direction alone?](/writing/what-does-w-change)** Send the marked corner and a direction arrow through one translation matrix.
+## Check your understanding
+
+Pin the square at (1, 0). Where does its (1, 1) corner land after a counterclockwise quarter turn?
+
+<details>
+<summary>Check your reasoning</summary>
+
+Relative to the pin, the offset is (0, 1). It rotates to (−1, 0). Restoring the pin lands the corner at (0, 0). This works for any pivot, including one outside the square.
+
+</details>

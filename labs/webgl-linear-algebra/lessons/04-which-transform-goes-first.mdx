@@ -1,23 +1,10 @@
-import { CompositionLesson } from '@/components/writings/CompositionLesson'
-import { WritingPreviewCue } from '@/components/writings/WritingPreviewCue'
+import { CompositionLesson } from '../demos/CompositionLesson'
 
-export const writingMeta = {
-  id: 'which-transform-goes-first',
-  title: 'Which transform goes first?',
-  date: '2026-12-22',
-  order: 3,
-  category: 'Creative code',
-  excerpt: 'Give the same square a quarter turn and a horizontal stretch. Predict where its marked corner lands, then swap the two matrices in the vertex shader.',
-  keywords: ['WebGL', 'linear algebra', 'matrix composition', 'vertex shader'],
-}
+# Which transform goes first?
 
-export const previewSteps = [{id: 'composition', label: 'Compare transform orders', node: <CompositionLesson />}]
+Take the unit square from lesson one. Pin its bottom-left corner at the origin and mark its top-right corner white. Give the square a quarter turn counterclockwise. Now stretch it horizontally, doubling its distance from the vertical axis. Where did the white corner go?
 
-**Linear algebra in WebGL · Lesson 4**
-
-Take the unit square from [lesson one](/writing/where-does-the-corner-go). Pin its bottom-left corner at the origin and mark its top-right corner white. Give the square a quarter turn counterclockwise. Now stretch it horizontally, doubling its distance from the vertical axis. Where did the white corner go?
-
-<WritingPreviewCue id="composition" />
+<CompositionLesson />
 
 ## Follow the middle point
 
@@ -43,4 +30,13 @@ Read `S * R * position` as `S * (R * position)`. The matrix nearest the column v
 
 Choose **Double both axes**, show **After both transforms**, then swap the order again. Both routes land at `(−2, 2)`. A uniform scale doubles the length of every step, whichever way it points. For this pair of transforms, reversing their order gives the same result for every vertex. Matrices with that property are said to **commute**.
 
-**[Next · Where does the corner go when the pivot moves?](/writing/where-is-the-pivot)** Keep the quarter turn and move the pin from the origin to the square’s center.
+## Check your understanding
+
+Double the horizontal coordinate and turn 90° counterclockwise. Try both orders on (1, 0). Why do the results differ?
+
+<details>
+<summary>Check your reasoning</summary>
+
+Stretch first and (1, 0) goes to (2, 0), then (0, 2). Turn first and it goes to (0, 1); the following horizontal stretch leaves its zero x coordinate alone.
+
+</details>

@@ -1,23 +1,10 @@
-import { DotGradientLesson } from '@/components/writings/DotGradientLesson'
-import { WritingPreviewCue } from '@/components/writings/WritingPreviewCue'
+import { DotGradientLesson } from '../demos/DotGradientLesson'
 
-export const writingMeta = {
-  id: 'which-edge-gets-brighter',
-  title: 'Which edge gets brighter?',
-  date: '2026-12-22',
-  order: 2,
-  category: 'Creative code',
-  excerpt: 'Rotate an arrow across a fixed square. Use the dot product to predict which pixels brighten and why a diagonal stripe can keep one shade.',
-  keywords: ['WebGL', 'linear algebra', 'dot product', 'fragment shader', 'gradient'],
-}
+# Which edge gets brighter?
 
-export const previewSteps = [{id: 'gradient', label: 'Predict the bright edge', node: <DotGradientLesson />}]
+Keep the unit square from lesson two, with its white dot at the top-right corner. This time, place an arrow at the center. Imagine walking across the square: each step along the arrow takes you toward a brighter shade. Start with the arrow pointing right. If you turn it a quarter turn counterclockwise, which edge will become brightest?
 
-**Linear algebra in WebGL · Lesson 3**
-
-Keep the unit square from [lesson two](/writing/why-do-checks-get-wider), with its white dot at the top-right corner. This time, place an arrow at the center. Imagine walking across the square: each step along the arrow takes you toward a brighter shade. Start with the arrow pointing right. If you turn it a quarter turn counterclockwise, which edge will become brightest?
-
-<WritingPreviewCue id="gradient" />
+<DotGradientLesson />
 
 ## Give each pixel a signed distance
 
@@ -42,4 +29,13 @@ Set the arrow to **45°**. Its horizontal and vertical components are equal. Com
 
 Turn another half revolution to **225°**. The arrow reverses and the opposite corner becomes brightest. The same diagonal holds its shade. Moving perpendicular to the arrow adds zero to the dot product, however far you travel along that stripe.
 
-**[Next · Which transform goes first?](/writing/which-transform-goes-first)** Follow the marked corner through a rotation and a stretch, then swap their order.
+## Check your understanding
+
+Point the arrow straight left. Which edge is brightest, and what happens as you walk upward along it?
+
+<details>
+<summary>Check your reasoning</summary>
+
+The left edge is brightest. With direction (−1, 0), moving upward changes only the coordinate multiplied by zero, so the shade stays constant.
+
+</details>

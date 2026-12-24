@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { UnitSquareCanvas } from './UnitSquareCanvas'
-import gradient from '@/shaders/writing-demos/dot-gradient.frag?raw'
+import gradient from '../shaders/dot-gradient.frag?raw'
 import './BasisLesson.scss'
 import './DotGradientLesson.scss'
 

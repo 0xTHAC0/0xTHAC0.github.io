@@ -1,23 +1,10 @@
-import { HomogeneousLesson } from '@/components/writings/HomogeneousLesson'
-import { WritingPreviewCue } from '@/components/writings/WritingPreviewCue'
+import { HomogeneousLesson } from '../demos/HomogeneousLesson'
 
-export const writingMeta = {
-  id: 'what-does-w-change',
-  title: 'Why does translation leave a direction alone?',
-  date: '2026-12-23',
-  order: 5,
-  category: 'Creative code',
-  excerpt: 'A corner and an arrow both start with the numbers (1, 1). Send them through the same translation matrix and predict what the extra coordinate changes.',
-  keywords: ['WebGL', 'linear algebra', 'homogeneous coordinates', 'translation', 'GLSL'],
-}
+# Why does translation leave a direction alone?
 
-export const previewSteps = [{id: 'translation', label: 'Translate a point and a direction', node: <HomogeneousLesson />}]
+Take the white corner of the unit square from lesson five. Its coordinates, `(1, 1)`, tell you **where it is**. Now draw an arrow that goes one unit right and one unit up. Its components, also `(1, 1)`, tell you **how far to go**. Send both through a translation of `(1, −1)`. Which pair of numbers will change?
 
-**Linear algebra in WebGL · Lesson 6**
-
-Take the white corner of the unit square from [lesson five](/writing/where-is-the-pivot). Its coordinates, `(1, 1)`, tell you **where it is**. Now draw an arrow that goes one unit right and one unit up. Its components, also `(1, 1)`, tell you **how far to go**. Send both through a translation of `(1, −1)`. Which pair of numbers will change?
-
-<WritingPreviewCue id="translation" />
+<HomogeneousLesson />
 
 ## Make the difference one number wide
 
@@ -40,3 +27,14 @@ Choose **On square** and move either translation slider. The orange arrow travel
 For the original move, the tail goes from `(0, 0)` to `(1, −1)` and the tip goes from `(1, 1)` to `(2, 0)`. Subtract the translated tail from the translated tip and you get `(1, 1)` again. The two copies of the translation cancel. In homogeneous coordinates, subtracting these two points also gives the direction its last coordinate: `1 − 1 = 0`.
 
 A rotation or stretch can still change the arrow’s components. Setting `w = 0` drops the translation column specifically. That same convention carries into 3D shaders, where points and directions have four components and the translation lives in the fourth column.
+
+## Check your understanding
+
+Translate by (−2, 3). Predict the results for a point and a direction that both start with xy = (1, 1). Then connect the result to the pivot formula.
+
+<details>
+<summary>Check your reasoning</summary>
+
+The point becomes (−1, 4); the direction stays (1, 1). In the pivot lesson, position minus pivot subtracts two points: its w is 1 − 1 = 0. Rotate that offset, then add the pivot point to get a position again.
+
+</details>
