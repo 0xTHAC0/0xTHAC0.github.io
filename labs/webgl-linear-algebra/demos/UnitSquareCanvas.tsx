@@ -13,7 +13,9 @@ export function UnitSquareCanvas({
   fragment,
   uniform,
   value,
+  aspect = 1,
 }: {
+  aspect?: number
   vertex?: string
   fragment: string
   uniform: string
@@ -61,8 +63,10 @@ export function UnitSquareCanvas({
   useEffect(() => {
     const current = scene.current
     if (!current) return
+    const width = Math.round(640 * aspect)
+    if (current.renderer.width !== width) current.renderer.setSize(width, 640)
     current.program.uniforms[uniform].value = value
     current.renderer.render({ scene: current.mesh, frustumCull: false })
-  }, [vertex, fragment, uniform, value])
+  }, [vertex, fragment, uniform, value, aspect])
   return <canvas ref={canvas} aria-hidden="true" />
 }

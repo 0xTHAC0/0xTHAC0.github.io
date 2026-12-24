@@ -1,0 +1,31 @@
+import { WorkedExample } from '../WorkedExample'
+import { AspectLesson } from '../demos/AspectLesson'
+
+# Where does the corner land in a wider viewport?
+
+Keep lesson nine’s camera settings: a 120° vertical field of view and a square 4 units away. Its white corner sits one unit right and one unit up from the camera’s centerline. Give the viewport more room on both sides. What happens to the corner’s coordinates?
+
+<AspectLesson />
+
+<WorkedExample title="Measure from the center" stage="Vertex" code="float horizontalScale = focalScale / aspect;">
+
+At 1:1 the corner is about (0.144, 0.144) in normalized device coordinates. At 2:1 it lands at (0.072, 0.144). Watch the white dot against the dashed frame as you drag. Its pixel offset from the center stays the same, but the right edge is now twice as far away.
+
+</WorkedExample>
+
+## Why divide only x?
+
+An NDC x of 1 reaches the viewport’s right edge. An NDC y of 1 reaches the top. When the viewport is twice as wide as it is tall, one unit of NDC x covers twice as many pixels as one unit of NDC y. Dividing the matrix’s horizontal scale by the aspect ratio compensates for that difference. The rendered square keeps equal sides.
+
+For this corner, take the focal scale from lesson nine and divide by distance to get normalized y. Divide that result by the viewport aspect ratio to get normalized x. At every slider position the vertical field of view, clip-space w, and viewport height stay fixed.
+
+## Check your understanding
+
+Try a 1.5:1 viewport. Before moving the slider, predict the corner’s x coordinate and the shape of the rendered square.
+
+<details>
+<summary>Check your reasoning</summary>
+
+Divide 0.144 by 1.5 to get about 0.096. The corner lands at (0.096, 0.144). Its horizontal offset covers a smaller fraction of the wider viewport, while the square keeps the same width and height in pixels.
+
+</details>
