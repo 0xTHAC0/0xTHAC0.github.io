@@ -1,6 +1,6 @@
 # Linear algebra in WebGL
 
-Seven experiments for readers who have edited shaders and want to predict what a line of GLSL will do. Every lesson uses the unit square. The white corner starts at (1, 1), so you can track a particular vertex even when the shape looks the same.
+Eight experiments for readers who have edited shaders and want to predict what a line of GLSL will do. Every lesson uses the unit square. The white corner starts at (1, 1), so you can track a particular vertex even when the shape looks the same.
 
 ## Run the local reader
 
@@ -17,6 +17,7 @@ From the repository root, run `npm ci` and then `npm run lab:webgl`. It opens th
 | [5. Rotation around a pivot](lessons/05-where-is-the-pivot.mdx) | Where does the corner land when the rotation is pinned at the center? | Subtract the pivot, rotate the offset, then restore the pivot. |
 | [6. Points and directions](lessons/06-what-does-w-change.mdx) | Which changes under translation: the corner, the arrow’s components, or both? | Use w = 1 for a point and w = 0 for a displacement. Revisit the offset in lesson five. |
 | [7. Perspective division](lessons/07-perspective-division.mdx) | Where does the corner land if only clip-space w doubles? | Divide clip coordinates by w before mapping to the viewport. |
+| [8. Perspective projection](lessons/08-perspective-projection.mdx) | Where does the corner land when camera distance doubles? | The projection matrix turns view-space depth into clip w. |
 
 Lessons 2 and 3 hold the geometry fixed and compute a color per fragment. Lessons 4–6 return to geometry. Lesson 7 follows a vertex from clip space into the viewport. If a prediction surprises you, first identify which quantity the shader changes: a vertex position, a sampling coordinate, a projected distance, or a displacement.
 

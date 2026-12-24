@@ -1,8 +1,6 @@
 import { useState } from 'react'
-import { UnitSquareCanvas } from './UnitSquareCanvas'
+import { ProjectedSquare } from './ProjectedSquare'
 import vertex from '../shaders/perspective-square.vert?raw'
-import fragment from '../shaders/perspective-square.frag?raw'
-import './PerspectiveLesson.css'
 
 const predictions = ['(0.5, 0.5)', '(1, 1)', '(2, 2)']
 
@@ -22,82 +20,15 @@ export function PerspectiveLesson() {
       className="workbench perspective-lab"
       aria-label="Perspective division experiment"
     >
-      <div
-        className="workbench-graph perspective-graph"
-        role="img"
-        aria-label={`Normalized device coordinates. White corner at (${coordinate}, ${coordinate}).`}
-      >
-        <div className="perspective-viewport">
-          <UnitSquareCanvas
-            vertex={vertex}
-            fragment={fragment}
-            uniform="clipW"
-            value={w}
-          />
-          <svg viewBox="0 0 200 200" aria-hidden="true">
-            <path
-              d="M0 100H200 M100 0V200"
-              stroke="#708b8c"
-              strokeWidth=".65"
-            />
-            <rect
-              x="100"
-              y="0"
-              width="100"
-              height="100"
-              fill="none"
-              stroke="#ffbd83"
-              strokeDasharray="2 3"
-              strokeWidth=".9"
-            />
-            <g fill="#c2d8d7" fontSize="7">
-              <text x="90" y="110">
-                0
-              </text>
-              <text x="186" y="111">
-                1 x
-              </text>
-              <text x="88" y="8">
-                1
-              </text>
-              <text x="88" y="17">
-                y
-              </text>
-            </g>
-            <line
-              x1="100"
-              y1="100"
-              x2={100 + 100 * ndc}
-              y2={100 - 100 * ndc}
-              stroke="#b5e3d7"
-              strokeWidth=".75"
-            />
-            {revealed && w >= 1.5 && (
-              <text
-                x={105 + 100 * ndc}
-                y={95 - 100 * ndc}
-                fill="#e4f7ee"
-                fontSize="6"
-                fontFamily="monospace"
-              >
-                ({coordinate}, {coordinate})
-              </text>
-            )}
-            <circle
-              cx={100 + 100 * ndc}
-              cy={100 - 100 * ndc}
-              r="3.3"
-              fill="white"
-              stroke="#16312f"
-              strokeWidth="1"
-            />
-          </svg>
-        </div>
-        <div className="perspective-key">
-          <span>Current square</span>
-          <span>Outline at w = 1</span>
-        </div>
-      </div>
+      <ProjectedSquare
+        vertex={vertex}
+        uniform="clipW"
+        value={w}
+        ndc={ndc}
+        reference={1}
+        referenceLabel="Outline at w = 1"
+        showLabel={revealed}
+      />
       <div className="workbench-controls perspective-controls">
         <h2>{revealed ? 'Follow the white corner' : 'Predict the corner'}</h2>
         {revealed ? (

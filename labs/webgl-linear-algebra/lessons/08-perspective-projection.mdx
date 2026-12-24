@@ -1,0 +1,37 @@
+import { WorkedExample } from '../WorkedExample'
+import { ProjectionLesson } from '../demos/ProjectionLesson'
+
+# Where does the corner land as the square moves away?
+
+Look straight at the same unit square. Its lower-left corner sits on your line of sight. Its white corner is one unit to the right and one unit up. Keep the camera still and slide the whole square away from you.
+
+<ProjectionLesson />
+
+<WorkedExample title="Follow the distance into w" stage="Vertex" code="gl_Position = projection * viewPosition;">
+
+At 2 units, the white corner is at (1, 1, −2) in view space. At 4 units it is at (1, 1, −4). The projection matrix gives the second corner a clip-space w of 4. Dividing (1, 1) by 4 puts the dot at (0.25, 0.25), halfway from the center to its earlier screen position.
+
+</WorkedExample>
+
+## Where does w come from?
+
+In lesson 7 you supplied clip-space w yourself. Here the slider supplies the square’s distance. The camera looks along negative z, so a distance of 4 gives a view-space z of −4. The projection matrix’s last row is (0, 0, −1, 0). Its dot product with the view position gives **clip w = −view z**.
+
+The viewport is square and the vertical field of view is 90°. At these settings the matrix copies view x and y into clip x and y. It also maps depth for clipping. Every distance on the slider lies between the near plane at 0.5 units and the far plane at 10 units.
+
+## Trace the line of sight
+
+Imagine a glass pane one unit in front of your eye. A ray from your eye to a corner four units away crosses that pane a quarter of the way along its journey. At that crossing it has traveled a quarter unit right and a quarter unit up. Those are the coordinates you see on this plot.
+
+Move from 4 to 8 units. Each side should cover half its previous screen length. The lower-left corner stays at the center because its x and y are both zero at every distance.
+
+## Check your understanding
+
+Set the distance to 3 units. How far back would you move the square to halve its apparent width again?
+
+<details>
+<summary>Check your reasoning</summary>
+
+Move it to 6 units, another 3 units back. Its projected width goes from 1/3 to 1/6 in normalized device coordinates. Try 6 on the slider and compare the corner with your prediction.
+
+</details>

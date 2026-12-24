@@ -11,6 +11,7 @@ const topics = [
   'Rotation around a pivot',
   'Points and directions',
   'Perspective division',
+  'Perspective projection',
 ]
 const modules = import.meta.glob<{ default: ComponentType }>(
   './lessons/*.mdx',
