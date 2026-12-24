@@ -1,0 +1,36 @@
+import { PerspectiveLesson } from '../demos/PerspectiveLesson'
+
+# Where does the corner land after perspective division?
+
+Keep the square from lesson six. Its white corner starts at the top right of the viewport. This time, leave its first three clip coordinates at `(1, 1, 0)` and change only the fourth. Make a prediction before revealing the result.
+
+<PerspectiveLesson />
+
+## Follow one vertex through the divide
+
+The vertex shader writes a four-component **clip position**. This is the line that runs for every vertex of the square:
+
+```glsl
+gl_Position = vec4(position, 0.0, clipW);
+```
+
+WebGL clips the geometry, then divides each surviving vertex’s x, y, and z by its clip-space w. The result is in **normalized device coordinates** (NDC). The viewport maps NDC (0, 0) to its center and (1, 1) to its top-right corner.
+
+With w = 2, the marked clip position is (1, 1, 0, 2). Dividing by 2 puts it at (0.5, 0.5, 0) in NDC, halfway from the viewport center to the top-right corner. The square’s lower-left vertex stays at (0, 0) because zero divided by two is still zero.
+
+## Connect it to depth
+
+In lesson six, w distinguished a point from a displacement before projection. Here you are reading w **after** projection, at the output of the vertex shader. A typical perspective projection makes clip-space w increase with distance in front of the camera. For a square facing the camera, its left and right edges keep the same separation in clip x as it moves straight away. Dividing that separation by a larger w makes the square narrower on screen.
+
+The slider supplies one positive w to all four corners, so you can isolate the divide without moving a camera. Set w to 4. Each side now spans a quarter of its original screen distance, and the square covers one sixteenth of its original area.
+
+## Check your understanding
+
+Suppose a surviving vertex has clip coordinates (0.75, 0.5, 0, 1). Which change preserves its screen position: doubling only w, or doubling all four components?
+
+<details>
+<summary>Check your reasoning</summary>
+
+Doubling all four gives (1.5, 1, 0, 2). Its normalized x and y are still (0.75, 0.5). Doubling only w gives (0.375, 0.25). The ratios determine the screen position.
+
+</details>
